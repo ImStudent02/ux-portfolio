@@ -109,9 +109,9 @@ export function CaseStudyPage({ project, projects, onBack, onOpenProject }: Case
           </span>
         </div>
 
-        {/* Full-bleed editorial visual hero */}
+        {/* Full-bleed editorial visual hero with real photography & parallax depth */}
         <div
-          className="relative overflow-hidden rounded-[2rem] border border-white/15 p-8 shadow-2xl sm:p-14 md:p-18"
+          className="liquid-rim relative flex min-h-[340px] items-end overflow-hidden rounded-[2rem] border border-white/15 p-8 shadow-2xl sm:min-h-[460px] sm:p-14 md:p-16"
           style={{
             background: `linear-gradient(135deg, ${project.accentFrom} 0%, ${project.accentTo} 100%)`,
           }}
@@ -119,16 +119,37 @@ export function CaseStudyPage({ project, projects, onBack, onOpenProject }: Case
           <div
             ref={heroArtRef}
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 opacity-25 will-change-transform"
-            style={{
-              backgroundImage:
-                'radial-gradient(circle at 20% 25%, rgba(255,255,255,0.7) 0, transparent 42%), linear-gradient(to right, rgba(255,255,255,0.22) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.22) 1px, transparent 1px)',
-              backgroundSize: '100% 100%, 48px 48px, 48px 48px',
-            }}
+            className="pointer-events-none absolute inset-0 will-change-transform"
+          >
+            {project.coverImage ? (
+              <img
+                src={project.coverImage}
+                alt={project.title}
+                fetchPriority="high"
+                decoding="async"
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none'
+                }}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <div
+                className="h-full w-full opacity-25"
+                style={{
+                  backgroundImage:
+                    'radial-gradient(circle at 20% 25%, rgba(255,255,255,0.7) 0, transparent 42%), linear-gradient(to right, rgba(255,255,255,0.22) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.22) 1px, transparent 1px)',
+                  backgroundSize: '100% 100%, 48px 48px, 48px 48px',
+                }}
+              />
+            )}
+          </div>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/28 to-black/15"
           />
 
           <div className="relative z-10 max-w-4xl">
-            <span className="inline-flex items-center gap-2 rounded-full bg-black/30 px-3.5 py-1 font-mono text-xs font-medium tracking-wider uppercase text-white backdrop-blur-md">
+            <span className="inline-flex items-center gap-2 rounded-full bg-black/40 px-3.5 py-1 font-mono text-xs font-medium tracking-wider uppercase text-white backdrop-blur-md">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               {project.category} · {project.year}
             </span>

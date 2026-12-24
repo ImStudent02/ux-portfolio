@@ -80,6 +80,30 @@ export function HeroSection({ onOpenAdmin }: HeroSectionProps) {
       id="hero"
       className="bg-architectural-grid relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden px-4 pt-20 pb-6 sm:px-8 sm:pt-24 sm:pb-8"
     >
+      {/* Parallax surreal water-glass backdrop image (gracefully hidden if unavailable) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden"
+      >
+        <img
+          src="/images/hero-liquid.jpg"
+          alt=""
+          fetchPriority="high"
+          decoding="async"
+          onError={(e) => {
+            e.currentTarget.style.display = 'none'
+          }}
+          className="h-full w-full scale-105 object-cover opacity-38 mix-blend-screen transition-opacity duration-700"
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(180deg, color-mix(in srgb, var(--background) 78%, transparent) 0%, color-mix(in srgb, var(--background) 40%, transparent) 45%, var(--background) 100%)',
+          }}
+        />
+      </div>
+
       {/* Ambient radial theme glow */}
       <div
         aria-hidden="true"
