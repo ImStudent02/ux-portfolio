@@ -264,12 +264,12 @@ export function SurpriseProvider({ children }: { children: ReactNode }) {
         const currentRadius = s.radius + (s.targetRadius - s.radius) * easeOut
 
         ctx.save()
-        ctx.globalAlpha = alpha
+        ctx.globalAlpha = alpha * 0.82
         ctx.strokeStyle = s.color
         ctx.fillStyle = s.color
         ctx.shadowColor = s.color
-        ctx.shadowBlur = 12
-        ctx.lineWidth = s.lineWidth
+        ctx.shadowBlur = 5
+        ctx.lineWidth = s.lineWidth * 0.85
 
         if (s.kind === 'ring') {
           ctx.beginPath()
