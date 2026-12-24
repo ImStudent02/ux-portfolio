@@ -2,7 +2,7 @@ import { lazy, Suspense, useRef } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
-import { ArrowDownRight, Settings2, Shuffle, Sparkles } from 'lucide-react'
+import { ArrowDownRight, Box, Settings2, Shuffle, Sparkles } from 'lucide-react'
 import SplitText from '@/components/SplitText'
 import { MagneticButton, SurpriseCounterPill } from '@/components/ui/MotionPrimitives'
 import { useSurprise } from '@/motion/SurpriseProvider'
@@ -24,7 +24,16 @@ interface HeroSectionProps {
 // Clicking the headline or "Shuffle FX" randomizes the SplitText animation live.
 export function HeroSection({ onOpenAdmin }: HeroSectionProps) {
   const { data } = usePortfolio()
-  const { heroEffect, heroShuffleKey, shuffleHeroEffect, fireBurstRain, triggerShockwave, notify } = useSurprise()
+  const {
+    heroEffect,
+    heroShuffleKey,
+    sculptureForm,
+    shuffleHeroEffect,
+    fireBurstRain,
+    triggerShockwave,
+    triggerMorph,
+    notify,
+  } = useSurprise()
   const sectionRef = useRef<HTMLElement>(null)
   const centerpieceRef = useRef<HTMLDivElement>(null)
   const metricsRef = useRef<HTMLDivElement>(null)
@@ -69,7 +78,7 @@ export function HeroSection({ onOpenAdmin }: HeroSectionProps) {
     <section
       ref={sectionRef}
       id="hero"
-      className="bg-architectural-grid relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden px-4 pt-28 pb-10 sm:px-8 sm:pt-32 sm:pb-12"
+      className="bg-architectural-grid relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden px-4 pt-20 pb-6 sm:px-8 sm:pt-24 sm:pb-8"
     >
       {/* Ambient radial theme glow */}
       <div
@@ -102,7 +111,7 @@ export function HeroSection({ onOpenAdmin }: HeroSectionProps) {
       {/* Main editorial centerpiece over a soft radial readability scrim */}
       <div
         ref={centerpieceRef}
-        className="relative z-10 mx-auto my-auto flex w-full max-w-6xl flex-col items-center py-12 text-center will-change-transform sm:py-16"
+        className="relative z-10 mx-auto my-auto flex w-full max-w-6xl flex-col items-center py-6 text-center will-change-transform sm:py-8"
       >
         <div
           aria-hidden="true"
@@ -171,15 +180,29 @@ export function HeroSection({ onOpenAdmin }: HeroSectionProps) {
           </MagneticButton>
         </div>
 
-        {/* Playful subtle hint */}
-        <button
-          type="button"
-          onClick={fireBurstRain}
-          className="mt-6 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-background/55 px-3.5 py-1 font-mono text-[11px] font-medium tracking-wider uppercase text-foreground/80 backdrop-blur-sm transition-colors hover:text-foreground"
-        >
-          <Sparkles className="h-3 w-3" style={{ color: 'var(--brand)' }} aria-hidden="true" />
-          <span>Click anywhere for a random surprise · {heroEffect} mode</span>
-        </button>
+        {/* Live 3D Form Morph & Surprise hint */}
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              triggerMorph()
+              notify('Morphing 3D form…')
+            }}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-background/60 px-3.5 py-1.5 font-mono text-[11px] font-medium tracking-wider uppercase text-foreground/85 backdrop-blur-sm transition-colors hover:text-foreground"
+          >
+            <Box className="h-3.5 w-3.5" style={{ color: 'var(--brand)' }} aria-hidden="true" />
+            <span>3D: {sculptureForm}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={fireBurstRain}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-background/60 px-3.5 py-1.5 font-mono text-[11px] font-medium tracking-wider uppercase text-foreground/85 backdrop-blur-sm transition-colors hover:text-foreground"
+          >
+            <Sparkles className="h-3 w-3" style={{ color: 'var(--brand)' }} aria-hidden="true" />
+            <span>Tap anywhere · {heroEffect} FX</span>
+          </button>
+        </div>
       </div>
 
       {/* Bottom metrics strip driven by Admin profile metrics */}

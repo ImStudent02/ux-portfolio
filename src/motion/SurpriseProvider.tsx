@@ -39,6 +39,10 @@ export interface SurpriseContextValue {
   discoveredEffects: string[]
   heroEffect: SplitTextEffect
   heroShuffleKey: number
+  sculptureForm: string
+  setSculptureForm: (name: string) => void
+  morphSignal: number
+  triggerMorph: () => void
   shockwaveSignal: { id: number; x: number; y: number }
   fireBurstAt: (x: number, y: number, effect?: ClickEffectId) => ClickEffectId
   fireBurstRain: () => void
@@ -52,16 +56,16 @@ export interface SurpriseContextValue {
 
 const SurpriseContext = createContext<SurpriseContextValue | null>(null)
 
-// Runs a randomized animated wipe whenever the user changes themes
+// Runs one of 10 randomized cinematic wipes when changing themes or switching pages
 function runThemeCurtain(
   curtainEl: HTMLDivElement | null,
   transition: ThemeTransitionId,
   origin: { x: number; y: number },
   overlayColor: string,
-  applyTheme: () => void,
+  applyChange: () => void,
 ) {
   if (!curtainEl || prefersReducedMotion()) {
-    applyTheme()
+    applyChange()
     return
   }
 
@@ -81,54 +85,93 @@ function runThemeCurtain(
     },
   })
 
-  if (transition === 'iris-expand') {
-    tl.fromTo(
-      curtainEl,
-      { clipPath: `circle(0% at ${rx} ${ry})`, opacity: 0.96 },
-      { clipPath: `circle(150% at ${rx} ${ry})`, opacity: 1, duration: 0.42, ease: 'power3.inOut' },
-    )
-      .add(applyTheme)
-      .to(curtainEl, { opacity: 0, duration: 0.42, ease: 'power2.out' })
-    return
+  switch (transition) {
+    case 'iris-expand':
+      tl.fromTo(
+        curtainEl,
+        { clipPath: `circle(0% at ${rx} ${ry})`, opacity: 0.96 },
+        { clipPath: `circle(150% at ${rx} ${ry})`, opacity: 1, duration: 0.4, ease: 'power3.inOut' },
+      )
+        .add(applyChange)
+        .to(curtainEl, { opacity: 0, duration: 0.4, ease: 'power2.out' })
+      return
+    case 'diagonal-slice':
+      tl.fromTo(
+        curtainEl,
+        { clipPath: 'polygon(0 0, 0 0, 0 100%, 0 100%)', opacity: 0.98 },
+        { clipPath: 'polygon(0 0, 140% 0, 100% 100%, 0 100%)', duration: 0.34, ease: 'expo.inOut' },
+      )
+        .add(applyChange)
+        .to(curtainEl, { clipPath: 'polygon(100% 0, 140% 0, 140% 100%, 100% 100%)', duration: 0.42, ease: 'expo.inOut' })
+      return
+    case 'shutter-blinds':
+      tl.fromTo(
+        curtainEl,
+        { clipPath: 'inset(50% 0% 50% 0%)', opacity: 0.98 },
+        { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.32, ease: 'power3.inOut' },
+      )
+        .add(applyChange)
+        .to(curtainEl, { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.4, ease: 'power3.inOut' })
+      return
+    case 'curtain-sweep':
+      tl.fromTo(
+        curtainEl,
+        { clipPath: 'inset(0% 100% 0% 0%)', opacity: 0.98 },
+        { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.34, ease: 'power3.inOut' },
+      )
+        .add(applyChange)
+        .to(curtainEl, { clipPath: 'inset(0% 0% 0% 100%)', duration: 0.4, ease: 'power3.inOut' })
+      return
+    case 'diamond-open':
+      tl.fromTo(
+        curtainEl,
+        { clipPath: 'polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%)', opacity: 0.98 },
+        { clipPath: 'polygon(50% -40%, 140% 50%, 50% 140%, -40% 50%)', duration: 0.4, ease: 'power3.inOut' },
+      )
+        .add(applyChange)
+        .to(curtainEl, { opacity: 0, duration: 0.38, ease: 'power2.out' })
+      return
+    case 'split-doors':
+      tl.fromTo(
+        curtainEl,
+        { clipPath: 'inset(0% 50% 0% 50%)', opacity: 0.98 },
+        { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.32, ease: 'power3.inOut' },
+      )
+        .add(applyChange)
+        .to(curtainEl, { clipPath: 'inset(0% 50% 0% 50%)', duration: 0.38, ease: 'power3.inOut' })
+      return
+    case 'corner-wipe':
+      tl.fromTo(
+        curtainEl,
+        { clipPath: 'polygon(100% 0, 100% 0, 100% 0)', opacity: 0.98 },
+        { clipPath: 'polygon(100% -60%, 160% 140%, -80% 100%)', duration: 0.42, ease: 'expo.inOut' },
+      )
+        .add(applyChange)
+        .to(curtainEl, { opacity: 0, duration: 0.38, ease: 'power2.out' })
+      return
+    case 'oval-cinema':
+      tl.fromTo(
+        curtainEl,
+        { clipPath: 'ellipse(0% 0% at 50% 50%)', opacity: 0.98 },
+        { clipPath: 'ellipse(130% 110% at 50% 50%)', duration: 0.4, ease: 'power3.inOut' },
+      )
+        .add(applyChange)
+        .to(curtainEl, { clipPath: 'ellipse(0% 110% at 50% 50%)', duration: 0.4, ease: 'power3.inOut' })
+      return
+    case 'zigzag-slice':
+      tl.fromTo(
+        curtainEl,
+        { clipPath: 'polygon(0 0, 0 0, 0 50%, 0 100%, 0 100%)', opacity: 0.98 },
+        { clipPath: 'polygon(0 0, 120% 0, 100% 50%, 120% 100%, 0 100%)', duration: 0.38, ease: 'expo.inOut' },
+      )
+        .add(applyChange)
+        .to(curtainEl, { clipPath: 'polygon(100% 0, 120% 0, 100% 50%, 120% 100%, 100% 100%)', duration: 0.4, ease: 'expo.inOut' })
+      return
+    default:
+      tl.fromTo(curtainEl, { opacity: 0 }, { opacity: 0.92, duration: 0.28, ease: 'power2.in' })
+        .add(applyChange)
+        .to(curtainEl, { opacity: 0, duration: 0.42, ease: 'power2.out' })
   }
-
-  if (transition === 'diagonal-slice') {
-    tl.fromTo(
-      curtainEl,
-      { clipPath: 'polygon(0 0, 0 0, 0 100%, 0 100%)', opacity: 0.98 },
-      { clipPath: 'polygon(0 0, 140% 0, 100% 100%, 0 100%)', duration: 0.36, ease: 'expo.inOut' },
-    )
-      .add(applyTheme)
-      .to(curtainEl, { clipPath: 'polygon(100% 0, 140% 0, 140% 100%, 100% 100%)', duration: 0.44, ease: 'expo.inOut' })
-    return
-  }
-
-  if (transition === 'shutter-blinds') {
-    tl.fromTo(
-      curtainEl,
-      { clipPath: 'inset(50% 0% 50% 0%)', opacity: 0.98 },
-      { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.34, ease: 'power3.inOut' },
-    )
-      .add(applyTheme)
-      .to(curtainEl, { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.42, ease: 'power3.inOut' })
-    return
-  }
-
-  if (transition === 'curtain-sweep') {
-    tl.fromTo(
-      curtainEl,
-      { clipPath: 'inset(0% 100% 0% 0%)', opacity: 0.98 },
-      { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.35, ease: 'power3.inOut' },
-    )
-      .add(applyTheme)
-      .to(curtainEl, { clipPath: 'inset(0% 0% 0% 100%)', duration: 0.42, ease: 'power3.inOut' })
-    return
-  }
-
-  // bloom-fade
-  tl.fromTo(curtainEl, { opacity: 0 }, { opacity: 0.92, duration: 0.28, ease: 'power2.in' })
-    .add(applyTheme)
-    .to(curtainEl, { opacity: 0, duration: 0.45, ease: 'power2.out' })
 }
 
 export function SurpriseProvider({ children }: { children: ReactNode }) {
@@ -142,8 +185,10 @@ export function SurpriseProvider({ children }: { children: ReactNode }) {
   const [lastSurprise, setLastSurprise] = useState('Click anywhere')
   const [surpriseCount, setSurpriseCount] = useState(0)
   const [discoveredEffects, setDiscoveredEffects] = useState<string[]>([])
-  const [heroEffect, setHeroEffect] = useState<SplitTextEffect>('rise')
+  const [heroEffect, setHeroEffect] = useState<SplitTextEffect>(() => pickNonRepeating('split', SPLIT_EFFECTS))
   const [heroShuffleKey, setHeroShuffleKey] = useState(0)
+  const [sculptureForm, setSculptureForm] = useState('Torus Knot')
+  const [morphSignal, setMorphSignal] = useState(0)
   const [shockwaveSignal, setShockwaveSignal] = useState({ id: 0, x: 0, y: 0 })
   const [toast, setToast] = useState<ToastItem | null>(null)
   const toastTimerRef = useRef<number>(0)
@@ -206,13 +251,14 @@ export function SurpriseProvider({ children }: { children: ReactNode }) {
 
         const t = s.life / s.maxLife
         const easeOut = 1 - Math.pow(1 - t, 3)
-        const alpha = Math.max(0, 1 - Math.pow(t, 1.8))
+        const alpha = Math.max(0, 1 - Math.pow(t, 1.7))
 
-        // Physics update for moving particles
+        s.vy += (s.gravity ?? 0) * dt
         s.x += s.vx * dt
         s.y += s.vy * dt
-        s.vx *= Math.pow(0.08, dt)
-        s.vy *= Math.pow(0.08, dt)
+        const drag = s.gravity ? 0.45 : 0.09
+        s.vx *= Math.pow(drag, dt)
+        s.vy *= Math.pow(drag, dt)
         s.rotation += s.vr * dt
 
         const currentRadius = s.radius + (s.targetRadius - s.radius) * easeOut
@@ -222,7 +268,7 @@ export function SurpriseProvider({ children }: { children: ReactNode }) {
         ctx.strokeStyle = s.color
         ctx.fillStyle = s.color
         ctx.shadowColor = s.color
-        ctx.shadowBlur = 14
+        ctx.shadowBlur = 12
         ctx.lineWidth = s.lineWidth
 
         if (s.kind === 'ring') {
@@ -231,13 +277,7 @@ export function SurpriseProvider({ children }: { children: ReactNode }) {
           ctx.stroke()
         } else if (s.kind === 'arc') {
           ctx.beginPath()
-          ctx.arc(
-            s.x,
-            s.y,
-            Math.max(1, currentRadius),
-            s.rotation,
-            s.rotation + (s.angleSpan ?? Math.PI * 0.8),
-          )
+          ctx.arc(s.x, s.y, Math.max(1, currentRadius), s.rotation, s.rotation + (s.angleSpan ?? Math.PI * 0.8))
           ctx.stroke()
         } else if (s.kind === 'circle') {
           ctx.beginPath()
@@ -249,6 +289,25 @@ export function SurpriseProvider({ children }: { children: ReactNode }) {
           ctx.beginPath()
           ctx.moveTo(-currentRadius, 0)
           ctx.lineTo(currentRadius, 0)
+          ctx.stroke()
+        } else if (s.kind === 'rect') {
+          ctx.translate(s.x, s.y)
+          ctx.rotate(s.rotation)
+          const r = Math.max(1.5, currentRadius)
+          ctx.fillRect(-r, -r * 0.42, r * 2, r * 0.84)
+        } else if (s.kind === 'hex') {
+          ctx.translate(s.x, s.y)
+          ctx.rotate(s.rotation)
+          const r = Math.max(2, currentRadius)
+          ctx.beginPath()
+          for (let i = 0; i < 6; i++) {
+            const a = (Math.PI / 3) * i
+            const px = Math.cos(a) * r
+            const py = Math.sin(a) * r
+            if (i === 0) ctx.moveTo(px, py)
+            else ctx.lineTo(px, py)
+          }
+          ctx.closePath()
           ctx.stroke()
         } else if (s.kind === 'star') {
           ctx.translate(s.x, s.y)
@@ -283,7 +342,6 @@ export function SurpriseProvider({ children }: { children: ReactNode }) {
     rafRef.current = window.requestAnimationFrame(step)
   }, [])
 
-  // Cleanup animation frame + toast timer on unmount
   useEffect(() => {
     return () => {
       if (rafRef.current) window.cancelAnimationFrame(rafRef.current)
@@ -293,6 +351,10 @@ export function SurpriseProvider({ children }: { children: ReactNode }) {
 
   const triggerShockwave = useCallback((nx = 0, ny = 0) => {
     setShockwaveSignal((prev) => ({ id: prev.id + 1, x: nx, y: ny }))
+  }, [])
+
+  const triggerMorph = useCallback(() => {
+    setMorphSignal((m) => m + 1)
   }, [])
 
   const fireBurstAt = useCallback(
@@ -306,8 +368,7 @@ export function SurpriseProvider({ children }: { children: ReactNode }) {
       const theme = getThemeMeta(current.theme)
       const palette = [theme.brand, theme.brand2, theme.fg]
       const burst = createBurstShapes(effect, x, y, palette, current.intensity)
-      // Cap total active shapes for rock-solid mobile performance
-      shapesRef.current = [...shapesRef.current.slice(-140), ...burst]
+      shapesRef.current = [...shapesRef.current.slice(-160), ...burst]
       startLoop()
 
       const label = CLICK_EFFECT_LABELS[effect]
@@ -322,15 +383,16 @@ export function SurpriseProvider({ children }: { children: ReactNode }) {
   const fireBurstRain = useCallback(() => {
     const w = window.innerWidth
     const h = window.innerHeight
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 6; i++) {
       window.setTimeout(() => {
-        const rx = w * (0.18 + Math.random() * 0.64)
-        const ry = h * (0.2 + Math.random() * 0.56)
+        const rx = w * (0.14 + Math.random() * 0.72)
+        const ry = h * (0.18 + Math.random() * 0.62)
         fireBurstAt(rx, ry)
-      }, i * 130)
+      }, i * 125)
     }
-    notify('Surprise Burst Rain', '5 randomized particle reactions fired')
-  }, [fireBurstAt, notify])
+    triggerMorph()
+    notify('Surprise Chaos Rain', '6 random bursts + 3D morph triggered')
+  }, [fireBurstAt, notify, triggerMorph])
 
   const shuffleHeroEffect = useCallback((): SplitTextEffect => {
     const next = pickNonRepeating('split', SPLIT_EFFECTS)
@@ -338,8 +400,9 @@ export function SurpriseProvider({ children }: { children: ReactNode }) {
     setHeroShuffleKey((k) => k + 1)
     setLastSurprise(`Hero: ${next}`)
     setSurpriseCount((c) => c + 1)
+    triggerMorph()
     return next
-  }, [])
+  }, [triggerMorph])
 
   const switchThemeAnimated = useCallback(
     (nextTheme: ThemeId, origin?: { x: number; y: number }) => {
@@ -363,12 +426,21 @@ export function SurpriseProvider({ children }: { children: ReactNode }) {
       setLastSurprise(tLabel)
       setSurpriseCount((c) => c + 1)
       setDiscoveredEffects((prev) => (prev.includes(tLabel) ? prev : [...prev, tLabel]))
+      triggerMorph()
       notify(`Theme: ${targetMeta.name}`, `Transition: ${tLabel}`)
     },
-    [notify, updateMotion],
+    [notify, triggerMorph, updateMotion],
   )
 
-  // Fires a randomized dual-gradient curtain wipe when switching between pages/tabs
+  const cycleThemeAnimated = useCallback(
+    (origin?: { x: number; y: number }) => {
+      const idx = THEMES.findIndex((t) => t.id === motionRef.current.theme)
+      const next = THEMES[(idx + 1) % THEMES.length]
+      switchThemeAnimated(next.id, origin)
+    },
+    [switchThemeAnimated],
+  )
+
   const triggerPageCurtain = useCallback(
     (label: string, applyRoute: () => void, accentColor?: string, origin?: { x: number; y: number }) => {
       const current = motionRef.current
@@ -392,21 +464,11 @@ export function SurpriseProvider({ children }: { children: ReactNode }) {
     [],
   )
 
-  const cycleThemeAnimated = useCallback(
-    (origin?: { x: number; y: number }) => {
-      const idx = THEMES.findIndex((t) => t.id === motionRef.current.theme)
-      const next = THEMES[(idx + 1) % THEMES.length]
-      switchThemeAnimated(next.id, origin)
-    },
-    [switchThemeAnimated],
-  )
-
-  // Global pointer-down listener so every click anywhere triggers a smooth surprise + 3D ripple
+  // Global pointer-down listener so every click/tap fires a unique surprise + 3D ripple
   useEffect(() => {
     const onPointerDown = (e: PointerEvent) => {
       const current = motionRef.current
       if (!current.surpriseEnabled) return
-      // Skip form typing controls so Admin inputs remain calm and distraction-free
       const target = e.target as HTMLElement | null
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) {
         return
@@ -428,6 +490,10 @@ export function SurpriseProvider({ children }: { children: ReactNode }) {
       discoveredEffects,
       heroEffect,
       heroShuffleKey,
+      sculptureForm,
+      setSculptureForm,
+      morphSignal,
+      triggerMorph,
       shockwaveSignal,
       fireBurstAt,
       fireBurstRain,
@@ -444,6 +510,9 @@ export function SurpriseProvider({ children }: { children: ReactNode }) {
       discoveredEffects,
       heroEffect,
       heroShuffleKey,
+      sculptureForm,
+      morphSignal,
+      triggerMorph,
       shockwaveSignal,
       fireBurstAt,
       fireBurstRain,
@@ -468,31 +537,31 @@ export function SurpriseProvider({ children }: { children: ReactNode }) {
         style={{ width: '100vw', height: '100vh' }}
       />
 
-      {/* Full-viewport randomized curtain layer for animated theme switches */}
+      {/* Full-viewport randomized curtain layer for theme & page wipes */}
       <div
         ref={curtainRef}
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-[95] hidden"
       />
 
-      {/* Accessible live-region toast confirming theme/admin/surprise actions */}
+      {/* Accessible live-region toast (lifted above mobile bottom tab dock) */}
       <div
         role="status"
         aria-live="polite"
-        className="pointer-events-none fixed bottom-5 left-1/2 z-[100] -translate-x-1/2 px-4"
+        className="pointer-events-none fixed bottom-24 left-1/2 z-[100] -translate-x-1/2 px-4 md:bottom-6"
       >
         {toast && (
           <div
             key={toast.id}
-            className="glass-surface animate-in fade-in slide-in-from-bottom-2 flex items-center gap-2.5 rounded-full px-4 py-2 text-xs font-medium text-foreground shadow-lg duration-200 sm:text-sm"
+            className="glass-surface animate-in fade-in slide-in-from-bottom-2 flex items-center gap-2.5 rounded-full px-4 py-2 text-xs font-medium whitespace-nowrap text-foreground shadow-lg duration-200 sm:text-sm"
           >
             <span
-              className="h-2 w-2 rounded-full"
+              className="h-2 w-2 shrink-0 rounded-full"
               style={{ background: 'var(--brand)' }}
               aria-hidden="true"
             />
             <span>{toast.message}</span>
-            {toast.detail && <span className="text-muted-foreground">· {toast.detail}</span>}
+            {toast.detail && <span className="hidden text-muted-foreground sm:inline">· {toast.detail}</span>}
           </div>
         )}
       </div>
