@@ -62,7 +62,7 @@ function loadInitialData(): PortfolioData {
       playground: parsed.playground ?? DEFAULT_PORTFOLIO.playground,
       skills: parsed.skills ?? DEFAULT_PORTFOLIO.skills,
       experience: parsed.experience ?? DEFAULT_PORTFOLIO.experience,
-      music: Array.isArray(parsed.music) ? parsed.music : DEFAULT_PORTFOLIO.music,
+      music: Array.isArray(parsed.music) && parsed.music.length > 0 ? parsed.music : DEFAULT_PORTFOLIO.music,
     }
   } catch {
     return DEFAULT_PORTFOLIO

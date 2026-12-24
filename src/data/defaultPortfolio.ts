@@ -1,3 +1,4 @@
+import { DEFAULT_PLAYLIST } from '@/data/defaultPlaylist'
 import type { PortfolioData } from '@/types/portfolio'
 
 // Starter portfolio data shown on first visit.
@@ -234,7 +235,7 @@ export const DEFAULT_PORTFOLIO: PortfolioData = {
       tags: ['Motion Craft', 'CSS Architecture', 'Storytelling'],
     },
   ],
-  music: [],
+  music: DEFAULT_PLAYLIST,
   sections: [
     { id: 'hero', label: 'Hero Stage', visible: true },
     { id: 'work', label: 'Selected Work', visible: true },
