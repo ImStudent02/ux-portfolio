@@ -5,6 +5,7 @@ import { Navbar } from '@/components/portfolio/Navbar'
 import { MobileTabDock } from '@/components/portfolio/MobileTabDock'
 import { LiquidGlassDefs } from '@/components/ui/LiquidGlassDefs'
 import { VectorBackdrop } from '@/components/ui/VectorBackdrop'
+import { GameHudChrome } from '@/components/ui/GameHudChrome'
 import {
   AboutSection,
   ContactFooter,
@@ -111,6 +112,7 @@ function PortfolioShell() {
     <div className="relative min-h-screen bg-background text-foreground">
       <LiquidGlassDefs />
       <VectorBackdrop />
+      <GameHudChrome route={route.name} />
       {/* Keyboard skip link for WCAG 2.2 compliance */}
       <a href="#main-content" className="skip-link">
         Skip to main content

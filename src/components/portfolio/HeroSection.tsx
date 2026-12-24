@@ -111,6 +111,17 @@ export function HeroSection({ onOpenAdmin }: HeroSectionProps) {
         style={{ background: 'var(--hero-glow)' }}
       />
 
+      {/* Subtle rotating architectural SVG targeting reticle behind the 3D stage */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 600 600"
+        className="pointer-events-none absolute top-1/2 left-1/2 h-[680px] w-[680px] -translate-x-1/2 -translate-y-1/2 animate-[spin_68s_linear_infinite] opacity-28"
+      >
+        <circle cx="300" cy="300" r="245" fill="none" stroke="var(--brand)" strokeWidth="1" strokeDasharray="4 14" />
+        <circle cx="300" cy="300" r="280" fill="none" stroke="var(--brand-2)" strokeWidth="0.9" strokeDasharray="90 36 14 36" />
+        <path d="M300 20 V68 M300 532 V580 M20 300 H68 M532 300 H580" stroke="var(--brand)" strokeWidth="1.4" />
+      </svg>
+
       {/* Interactive Three.js WebGL sculpture (lazy-loaded) */}
       <Suspense fallback={null}>
         <KineticStage themeId={data.motion.theme} enabled={data.motion.threeStage} />
