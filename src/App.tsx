@@ -110,6 +110,11 @@ function PortfolioShell() {
     <div className="relative min-h-screen bg-background text-foreground">
       <LiquidGlassDefs />
       <VectorBackdrop />
+      {/* Ultra-subtle tactile film grain for gallery-grade material depth */}
+      <div
+        aria-hidden="true"
+        className="surface-grain pointer-events-none fixed inset-0 z-[5] opacity-[0.032]"
+      />
       <GameHudChrome route={route.name} />
       {/* Keyboard skip link for WCAG 2.2 compliance */}
       <a href="#main-content" className="skip-link">

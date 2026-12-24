@@ -456,6 +456,85 @@
   border-radius: 4px;
 }
 
+/* Rich multi-stop gradient typography matched to the active theme */
+.text-gradient-brand {
+  background: linear-gradient(115deg, var(--brand) 0%, var(--brand-2) 55%, color-mix(in srgb, var(--foreground) 92%, var(--brand)) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-gradient-subtle {
+  background: linear-gradient(180deg, var(--foreground) 15%, color-mix(in srgb, var(--foreground) 58%, var(--brand)) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Tactile fine-art film grain overlay (pure inline SVG data URI, zero network requests) */
+.surface-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px 180px;
+}
+
+/* Luminous gradient pill for active navigation & primary accents */
+.pill-gradient-active {
+  background: linear-gradient(135deg, var(--brand) 0%, var(--brand-2) 100%);
+  color: var(--brand-foreground);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 8px 22px -8px color-mix(in srgb, var(--brand) 75%, transparent);
+}
+
+/* Sleek sweeping shimmer glint on premium badges */
+@keyframes badge-sheen {
+  0% { transform: translateX(-120%) skewX(-18deg); }
+  55%, 100% { transform: translateX(220%) skewX(-18deg); }
+}
+.badge-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.badge-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.24), transparent);
+  animation: badge-sheen 4.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Delicate chromatic section divider with fading edges */
+.section-divider {
+  height: 1px;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--brand) 38%, transparent) 30%,
+    color-mix(in srgb, var(--brand-2) 45%, transparent) 50%,
+    color-mix(in srgb, var(--brand) 38%, transparent) 70%,
+    transparent 100%
+  );
+}
+
+/* Soft ambient border & outer shadow lift on interactive cards */
+.card-luxury {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+    0 20px 50px -28px color-mix(in srgb, var(--brand) 32%, rgba(0, 0, 0, 0.65));
+  transition: box-shadow 300ms ease, border-color 300ms ease;
+}
+.card-luxury:hover {
+  border-color: color-mix(in srgb, var(--brand) 48%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 26px 60px -24px color-mix(in srgb, var(--brand) 46%, rgba(0, 0, 0, 0.72));
+}
+
 @keyframes svg-dash-flow {
   from { stroke-dashoffset: 0; }
   to { stroke-dashoffset: -40; }
