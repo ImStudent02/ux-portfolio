@@ -19,6 +19,7 @@ export interface MusicTrack {
   sizeBytes?: number
   coverColor: string
   note?: string
+  votes?: number // Upvote-only counter for Top Listing on #/music
 }
 
 export type SurpriseIntensity = 'subtle' | 'balanced' | 'playful'

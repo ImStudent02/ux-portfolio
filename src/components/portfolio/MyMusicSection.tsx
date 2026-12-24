@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
+  ArrowBigUp,
   Disc3,
   ExternalLink,
   HardDrive,
@@ -12,6 +13,7 @@ import {
   Settings2,
   SkipBack,
   SkipForward,
+  Trophy,
   Upload,
   Volume2,
   VolumeX,
@@ -20,6 +22,7 @@ import { synthFx } from '@/audio/synthFx'
 import { GlassCard, SectionHeader, SurpriseReveal } from '@/components/ui/MotionPrimitives'
 import { getAudioBlob } from '@/lib/audioDb'
 import { formatBytes, formatTime, resolveMusicEmbed } from '@/lib/musicEmbed'
+import { useSurprise } from '@/motion/SurpriseProvider'
 import { usePortfolio } from '@/store/portfolioStore'
 import type { MusicSourceType, MusicTrack } from '@/types/portfolio'
 import { cn } from '@/lib/utils'
@@ -39,12 +42,14 @@ const SOURCE_META: Record<MusicSourceType, { label: string; icon: typeof Music2 
 // Plays uploaded IndexedDB files & direct audio URLs in a custom player,
 // and cleanly embeds YouTube or Google Drive audio links.
 export function MyMusicSection({ onOpenAdmin }: MyMusicSectionProps) {
-  const { data } = usePortfolio()
+  const { data, votedTrackIds, upvoteMusicTrack } = usePortfolio()
+  const { fireBurstAt, notify } = useSurprise()
   const tracks = data.music
 
   const [selectedId, setSelectedId] = useState<string>('')
   const [query, setQuery] = useState('')
   const [moodFilter, setMoodFilter] = useState('All')
+  const [sortMode, setSortMode] = useState<'top' | 'order'>('top')
   const [uploadSrc, setUploadSrc] = useState<string | null>(null)
   const [uploadError, setUploadError] = useState<string | null>(null)
   const [isPlaying, setIsPlaying] = useState(false)
@@ -70,7 +75,7 @@ export function MyMusicSection({ onOpenAdmin }: MyMusicSectionProps) {
 
   const filteredTracks = useMemo(() => {
     const q = query.trim().toLowerCase()
-    return tracks.filter((t) => {
+    const matched = tracks.filter((t) => {
       const moodOk = moodFilter === 'All' || t.mood === moodFilter
       const queryOk =
         !q ||
@@ -79,7 +84,40 @@ export function MyMusicSection({ onOpenAdmin }: MyMusicSectionProps) {
         t.mood.toLowerCase().includes(q)
       return moodOk && queryOk
     })
-  }, [moodFilter, query, tracks])
+    if (sortMode === 'order') return matched
+    // Sort highest upvotes first (keep original playlist order as tiebreaker)
+    const indexMap = new Map(tracks.map((t, i) => [t.id, i]))
+    return [...matched].sort((a, b) => {
+      const diff = (b.votes ?? 0) - (a.votes ?? 0)
+      if (diff !== 0) return diff
+      return (indexMap.get(a.id) ?? 0) - (indexMap.get(b.id) ?? 0)
+    })
+  }, [moodFilter, query, sortMode, tracks])
+
+  // Top 3 leaderboard podium ordered strictly by upvotes
+  const topTracks = useMemo(() => {
+    const indexMap = new Map(tracks.map((t, i) => [t.id, i]))
+    return [...tracks]
+      .sort((a, b) => {
+        const diff = (b.votes ?? 0) - (a.votes ?? 0)
+        if (diff !== 0) return diff
+        return (indexMap.get(a.id) ?? 0) - (indexMap.get(b.id) ?? 0)
+      })
+      .slice(0, 3)
+  }, [tracks])
+
+  const totalVotes = useMemo(() => tracks.reduce((sum, t) => sum + (t.votes ?? 0), 0), [tracks])
+
+  // Handle upvote-only click with spark burst + chime feedback
+  const handleUpvote = (track: MusicTrack, e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation()
+    const added = upvoteMusicTrack(track.id)
+    if (added) {
+      synthFx.collect(2)
+      fireBurstAt(e.clientX, e.clientY, 'soundwave-bars')
+      notify('Upvoted!', track.title)
+    }
+  }
 
   const embedInfo = useMemo(() => {
     if (!activeTrack || activeTrack.sourceType === 'upload') return null
@@ -297,23 +335,52 @@ export function MyMusicSection({ onOpenAdmin }: MyMusicSectionProps) {
                       </p>
                     </div>
 
-                    {/* GPU-only animated equalizer bars */}
-                    <div aria-hidden="true" className="hidden h-9 items-end gap-1 sm:flex">
-                      {[0, 1, 2, 3].map((bar) => (
-                        <span
-                          key={bar}
-                          className={cn(
-                            'w-1.5 origin-bottom rounded-full transition-opacity',
-                            isPlaying && isNativeAudio ? 'eq-bar opacity-100' : 'opacity-35',
-                          )}
-                          style={{
-                            height: '100%',
-                            background: activeAccent,
-                            animationDelay: `${bar * 0.14}s`,
-                            transform: isPlaying && isNativeAudio ? undefined : `scaleY(${0.28 + bar * 0.12})`,
-                          }}
+                    {/* Active track Upvote pill + GPU-only animated equalizer bars */}
+                    <div className="flex shrink-0 items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={(e) => handleUpvote(activeTrack, e)}
+                        disabled={votedTrackIds.includes(activeTrack.id)}
+                        aria-label={
+                          votedTrackIds.includes(activeTrack.id)
+                            ? `Upvoted ${activeTrack.title} (${activeTrack.votes ?? 0} votes)`
+                            : `Upvote ${activeTrack.title} (${activeTrack.votes ?? 0} votes)`
+                        }
+                        className={cn(
+                          'press-feedback inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-all',
+                          votedTrackIds.includes(activeTrack.id)
+                            ? 'cursor-default border-[var(--brand)] bg-[var(--brand)]/20 text-foreground'
+                            : 'border-white/20 bg-background/60 text-foreground hover:border-[var(--brand)] hover:bg-secondary',
+                        )}
+                      >
+                        <ArrowBigUp
+                          className={cn('h-4 w-4', votedTrackIds.includes(activeTrack.id) && 'fill-current')}
+                          style={{ color: activeAccent }}
+                          aria-hidden="true"
                         />
-                      ))}
+                        <span className="font-mono">{activeTrack.votes ?? 0}</span>
+                        <span className="hidden sm:inline">
+                          {votedTrackIds.includes(activeTrack.id) ? 'Voted' : 'Upvote'}
+                        </span>
+                      </button>
+
+                      <div aria-hidden="true" className="hidden h-9 items-end gap-1 sm:flex">
+                        {[0, 1, 2, 3].map((bar) => (
+                          <span
+                            key={bar}
+                            className={cn(
+                              'w-1.5 origin-bottom rounded-full transition-opacity',
+                              isPlaying && isNativeAudio ? 'eq-bar opacity-100' : 'opacity-35',
+                            )}
+                            style={{
+                              height: '100%',
+                              background: activeAccent,
+                              animationDelay: `${bar * 0.14}s`,
+                              transform: isPlaying && isNativeAudio ? undefined : `scaleY(${0.28 + bar * 0.12})`,
+                            }}
+                          />
+                        ))}
+                      </div>
                     </div>
                   </div>
 
@@ -502,17 +569,30 @@ export function MyMusicSection({ onOpenAdmin }: MyMusicSectionProps) {
             {/* Right Playlist Queue */}
             <SurpriseReveal delay={0.08} className="lg:col-span-5">
               <GlassCard tilt={false} className="flex h-full flex-col gap-4 p-5 sm:p-6">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
-                    Playlist Queue ({filteredTracks.length}/{tracks.length})
+                    {sortMode === 'top' ? 'Top Voted' : 'Queue'} ({filteredTracks.length}/{tracks.length})
                   </p>
-                  <button
-                    type="button"
-                    onClick={onOpenAdmin}
-                    className="cursor-pointer text-[11px] font-medium text-[var(--brand)] hover:underline"
-                  >
-                    + Add / Edit
-                  </button>
+                  <div className="flex items-center gap-1 rounded-full border border-border bg-background/60 p-0.5">
+                    {(
+                      [
+                        { id: 'top', label: 'Top Voted' },
+                        { id: 'order', label: 'Order' },
+                      ] as const
+                    ).map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setSortMode(opt.id)}
+                        className={cn(
+                          'cursor-pointer rounded-full px-2.5 py-1 text-[10px] font-medium transition-colors',
+                          sortMode === opt.id ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground',
+                        )}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
                 {/* Search + mood filter pills for quick browsing across larger playlists */}
@@ -558,25 +638,36 @@ export function MyMusicSection({ onOpenAdmin }: MyMusicSectionProps) {
                   {filteredTracks.length === 0 ? (
                     <p className="py-8 text-center text-xs text-muted-foreground">No tracks match your filter.</p>
                   ) : (
-                    filteredTracks.map((track) => {
-                      const idx = tracks.findIndex((t) => t.id === track.id)
+                    filteredTracks.map((track, rankIdx) => {
                       const active = track.id === activeTrack.id
+                      const hasVoted = votedTrackIds.includes(track.id)
+                      const votes = track.votes ?? 0
                       const meta = SOURCE_META[track.sourceType]
                       const Icon = meta.icon
                       return (
-                        <button
+                        <div
                           key={track.id}
-                          type="button"
                           onClick={() => selectTrack(track)}
+                          role="button"
+                          tabIndex={0}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault()
+                              selectTrack(track)
+                            }
+                          }}
                           className={cn(
-                            'press-feedback flex w-full cursor-pointer items-center gap-3 rounded-2xl border p-3 text-left transition-all',
+                            'press-feedback flex w-full cursor-pointer items-center gap-2.5 rounded-2xl border p-2.5 text-left transition-all',
                             active
                               ? 'border-[var(--brand)] bg-secondary/80 shadow-sm'
                               : 'border-border bg-background/40 hover:border-white/25 hover:bg-secondary/45',
                           )}
                         >
+                          <span className="w-5 shrink-0 text-center font-mono text-[10px] text-muted-foreground">
+                            {String(rankIdx + 1).padStart(2, '0')}
+                          </span>
                           <span
-                            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white"
+                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white"
                             style={{ background: track.coverColor || 'var(--brand)' }}
                             aria-hidden="true"
                           >
@@ -584,14 +675,31 @@ export function MyMusicSection({ onOpenAdmin }: MyMusicSectionProps) {
                           </span>
                           <div className="min-w-0 flex-1">
                             <p className="truncate text-sm font-semibold text-foreground">{track.title}</p>
-                            <p className="truncate text-xs text-muted-foreground">
+                            <p className="truncate text-[11px] text-muted-foreground">
                               {track.artist} · {track.mood}
                             </p>
                           </div>
-                          <span className="font-mono text-[11px] text-muted-foreground">
-                            {String(idx + 1).padStart(2, '0')}
-                          </span>
-                        </button>
+                          <button
+                            type="button"
+                            onClick={(e) => handleUpvote(track, e)}
+                            disabled={hasVoted}
+                            aria-label={hasVoted ? `Upvoted ${track.title} (${votes})` : `Upvote ${track.title} (${votes})`}
+                            title={hasVoted ? 'Already upvoted' : 'Upvote this track'}
+                            className={cn(
+                              'press-feedback inline-flex h-8 shrink-0 items-center gap-0.5 rounded-full border px-2.5 font-mono text-[11px] font-semibold transition-colors',
+                              hasVoted
+                                ? 'cursor-default border-[var(--brand)]/60 bg-[var(--brand)]/20 text-foreground'
+                                : 'cursor-pointer border-border bg-background/70 text-muted-foreground hover:border-[var(--brand)] hover:text-foreground',
+                            )}
+                          >
+                            <ArrowBigUp
+                              className={cn('h-3.5 w-3.5', hasVoted && 'fill-current')}
+                              style={{ color: hasVoted ? track.coverColor || 'var(--brand)' : undefined }}
+                              aria-hidden="true"
+                            />
+                            <span>{votes}</span>
+                          </button>
+                        </div>
                       )
                     })
                   )}
@@ -599,6 +707,73 @@ export function MyMusicSection({ onOpenAdmin }: MyMusicSectionProps) {
               </GlassCard>
             </SurpriseReveal>
           </div>
+        )}
+
+        {/* Top 3 Community Upvote Leaderboard */}
+        {topTracks.length > 0 && (
+          <SurpriseReveal delay={0.12} className="mt-6">
+            <GlassCard tilt={false} className="card-luxury p-5 sm:p-6 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Trophy className="h-4 w-4 text-amber-400" aria-hidden="true" />
+                  <h3 className="font-heading text-base font-bold text-foreground">Top Voted Picks</h3>
+                </div>
+                <span className="font-mono text-[11px] text-muted-foreground">
+                  {totalVotes > 0 ? `${totalVotes} total upvotes · Upvotes only` : 'Upvote your favorites — no downvotes'}
+                </span>
+              </div>
+
+              <div className="grid gap-3 md:grid-cols-3">
+                {topTracks.map((track, idx) => {
+                  const hasVoted = votedTrackIds.includes(track.id)
+                  const rankStyles = ['text-amber-400 border-amber-400/40', 'text-slate-300 border-slate-300/35', 'text-orange-400 border-orange-400/35']
+                  return (
+                    <div
+                      key={`top-${track.id}`}
+                      onClick={() => selectTrack(track)}
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault()
+                          selectTrack(track)
+                        }
+                      }}
+                      className="press-feedback flex cursor-pointer items-center gap-3 rounded-2xl border border-border bg-background/50 p-3.5 transition-colors hover:border-[var(--brand)]"
+                    >
+                      <span
+                        className={cn(
+                          'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border bg-background/70 font-heading text-sm font-bold',
+                          rankStyles[idx] ?? 'text-muted-foreground border-border',
+                        )}
+                      >
+                        #{idx + 1}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-semibold text-foreground">{track.title}</p>
+                        <p className="truncate text-[11px] text-muted-foreground">{track.artist}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={(e) => handleUpvote(track, e)}
+                        disabled={hasVoted}
+                        aria-label={hasVoted ? `Upvoted ${track.title}` : `Upvote ${track.title}`}
+                        className={cn(
+                          'inline-flex h-8 shrink-0 items-center gap-1 rounded-full border px-2.5 font-mono text-[11px] font-semibold',
+                          hasVoted
+                            ? 'cursor-default border-[var(--brand)]/60 bg-[var(--brand)]/20 text-foreground'
+                            : 'cursor-pointer border-border bg-secondary/70 text-foreground hover:border-[var(--brand)]',
+                        )}
+                      >
+                        <ArrowBigUp className={cn('h-3.5 w-3.5', hasVoted && 'fill-current')} aria-hidden="true" />
+                        <span>{track.votes ?? 0}</span>
+                      </button>
+                    </div>
+                  )
+                })}
+              </div>
+            </GlassCard>
+          </SurpriseReveal>
         )}
       </div>
     </section>
