@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
-import { ArrowLeft, ArrowRight, ExternalLink, Github, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Code2, ExternalLink, X } from 'lucide-react'
 import { prefersReducedMotion, pickNonRepeating, VIEW_TRANSITIONS } from '@/motion/surpriseEngine'
 import type { ProjectItem } from '@/types/portfolio'
 
@@ -164,7 +164,7 @@ export function CaseStudyModal({ project, projects, onClose, onSelect }: CaseStu
                   rel="noreferrer"
                   className="press-feedback inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border bg-secondary px-4 text-xs font-medium text-foreground hover:border-[var(--brand)]"
                 >
-                  <Github className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Source</span>
                 </a>
               )}
