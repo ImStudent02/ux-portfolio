@@ -17,13 +17,30 @@ interface Orb {
   color: string
 }
 
-const PAD_LABELS = ['Pulse', 'Spark', 'Shard', 'Halo', 'Echo', 'Comet', 'Prism', 'Wave', 'Pop', 'Orbit', 'Glow', 'Boom']
+const PAD_LABELS = [
+  'Pulse',
+  'Spark',
+  'Shard',
+  'Halo',
+  'Echo',
+  'Comet',
+  'Prism',
+  'Confetti',
+  'Spiral',
+  'Hex',
+  'Willow',
+  'Wave',
+  'Snap',
+  'Aurora',
+  'Morph 3D',
+  'Chaos',
+]
 
 // Dedicated Surprise House Arcade page (#/lab).
 // Designed so ANY visitor can stay and play even if they don't need a portfolio.
 export function SurpriseLabPage() {
   const { data } = usePortfolio()
-  const { discoveredEffects, surpriseCount, fireBurstAt, fireBurstRain, triggerShockwave, notify } = useSurprise()
+  const { discoveredEffects, surpriseCount, fireBurstAt, fireBurstRain, triggerShockwave, triggerMorph, notify } = useSurprise()
   const totalUnlockable = CLICK_EFFECTS.length + THEME_TRANSITIONS.length
 
   // Gravity Spark Cannon state
@@ -143,8 +160,17 @@ export function SurpriseLabPage() {
   }
 
   const hitPad = (idx: number, e: React.MouseEvent<HTMLButtonElement>) => {
-    fireBurstAt(e.clientX, e.clientY, CLICK_EFFECTS[idx % CLICK_EFFECTS.length])
-    triggerShockwave((idx % 4) / 2 - 0.75, Math.floor(idx / 4) / 2 - 0.5)
+    if (idx === 14) {
+      triggerMorph()
+      triggerShockwave(0, 0)
+      fireBurstAt(e.clientX, e.clientY, 'hex-matrix')
+      notify('3D Form Morphed!', 'Sculpture geometry transformed')
+    } else if (idx === 15) {
+      fireBurstRain()
+    } else {
+      fireBurstAt(e.clientX, e.clientY, CLICK_EFFECTS[idx % CLICK_EFFECTS.length])
+      triggerShockwave((idx % 4) / 2 - 0.75, Math.floor(idx / 4) / 2 - 0.5)
+    }
 
     if (!prefersReducedMotion()) {
       const btn = padRefs.current[idx]

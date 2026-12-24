@@ -1,5 +1,4 @@
-import { useState } from 'react'
-import { Menu, Palette, Settings2, Sparkles, X } from 'lucide-react'
+import { Palette, Settings2, Sparkles } from 'lucide-react'
 import { getThemeMeta } from '@/data/themes'
 import { useSurprise } from '@/motion/SurpriseProvider'
 import type { RouteName } from '@/router/useHashRoute'
@@ -19,12 +18,12 @@ const NAV_ITEMS: { name: RouteName; label: string; hint: string }[] = [
   { name: 'contact', label: 'Contact', hint: 'Say hello' },
 ]
 
-// Floating Apple-style translucent glass navigation pill for multi-page exploration.
-// Switching tabs triggers a randomized dual-gradient curtain wipe.
+// Floating Apple-style translucent glass top bar.
+// On mobile (< md), primary navigation moves to MobileTabDock for effortless thumb reach,
+// keeping this top bar uncluttered and native-feeling.
 export function Navbar({ activeRoute, onNavigate }: NavbarProps) {
   const { data, updateMotion } = usePortfolio()
   const { cycleThemeAnimated, notify } = useSurprise()
-  const [menuOpen, setMenuOpen] = useState(false)
 
   const activeTheme = getThemeMeta(data.motion.theme)
 
@@ -34,21 +33,16 @@ export function Navbar({ activeRoute, onNavigate }: NavbarProps) {
     notify(next ? 'Surprise Engine ON' : 'Surprise Engine paused')
   }
 
-  const handleNav = (name: RouteName, e: React.MouseEvent<HTMLButtonElement>) => {
-    setMenuOpen(false)
-    onNavigate({ name }, { x: e.clientX, y: e.clientY })
-  }
-
   const isSelected = (name: RouteName) =>
     activeRoute === name || (name === 'work' && activeRoute === 'case-study')
 
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6 sm:pt-4">
       <div className="glass-surface pointer-events-auto mx-auto flex max-w-6xl items-center justify-between gap-2 rounded-full px-3 py-2 sm:px-4">
-        {/* Brand monogram linking to Home */}
+        {/* Brand monogram */}
         <button
           type="button"
-          onClick={(e) => handleNav('home', e)}
+          onClick={(e) => onNavigate({ name: 'home' }, { x: e.clientX, y: e.clientY })}
           className="press-feedback flex cursor-pointer items-center gap-2.5 rounded-full pr-2 text-sm font-semibold tracking-tight text-foreground"
           aria-label={`${data.profile.name} — Home`}
         >
@@ -61,18 +55,18 @@ export function Navbar({ activeRoute, onNavigate }: NavbarProps) {
           >
             {data.profile.monogram}
           </span>
-          <span className="hidden sm:inline">{data.profile.name}</span>
+          <span className="truncate max-w-32 sm:max-w-none">{data.profile.name}</span>
         </button>
 
-        {/* Desktop multi-page navigation tabs */}
-        <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
+        {/* Tablet & Desktop navigation tabs */}
+        <nav aria-label="Main navigation" className="hidden items-center gap-1 md:flex">
           {NAV_ITEMS.map((item) => {
             const active = isSelected(item.name)
             return (
               <button
                 key={item.name}
                 type="button"
-                onClick={(e) => handleNav(item.name, e)}
+                onClick={(e) => onNavigate({ name: item.name }, { x: e.clientX, y: e.clientY })}
                 aria-current={active ? 'page' : undefined}
                 title={item.hint}
                 className={cn(
@@ -88,7 +82,7 @@ export function Navbar({ activeRoute, onNavigate }: NavbarProps) {
           })}
         </nav>
 
-        {/* Action controls */}
+        {/* Quick controls */}
         <div className="flex items-center gap-1.5">
           <button
             type="button"
@@ -123,57 +117,15 @@ export function Navbar({ activeRoute, onNavigate }: NavbarProps) {
 
           <button
             type="button"
-            onClick={(e) => handleNav('admin', e)}
-            className="press-feedback inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-primary px-3.5 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+            onClick={(e) => onNavigate({ name: 'admin' }, { x: e.clientX, y: e.clientY })}
+            className="press-feedback inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-primary px-3 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 sm:px-3.5"
             aria-label="Open Admin Studio"
           >
             <Settings2 className="h-3.5 w-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">Admin</span>
           </button>
-
-          <button
-            type="button"
-            onClick={() => setMenuOpen((v) => !v)}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-nav-drawer"
-            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="press-feedback inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-border text-foreground lg:hidden"
-          >
-            {menuOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}
-          </button>
         </div>
       </div>
-
-      {/* Responsive mobile drawer */}
-      {menuOpen && (
-        <nav
-          id="mobile-nav-drawer"
-          aria-label="Mobile navigation"
-          className="glass-surface pointer-events-auto animate-in fade-in slide-in-from-top-2 mx-auto mt-2 max-w-6xl rounded-3xl p-3 duration-200 lg:hidden"
-        >
-          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
-            {NAV_ITEMS.map((item) => {
-              const active = isSelected(item.name)
-              return (
-                <button
-                  key={item.name}
-                  type="button"
-                  onClick={(e) => handleNav(item.name, e)}
-                  className={cn(
-                    'flex min-h-11 cursor-pointer flex-col items-start justify-center rounded-2xl px-4 text-left transition-colors',
-                    active ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-secondary',
-                  )}
-                >
-                  <span className="text-sm font-medium">{item.label}</span>
-                  <span className={cn('text-[10px]', active ? 'text-primary-foreground/75' : 'text-muted-foreground')}>
-                    {item.hint}
-                  </span>
-                </button>
-              )
-            })}
-          </div>
-        </nav>
-      )}
     </header>
   )
 }
