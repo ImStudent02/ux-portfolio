@@ -59,10 +59,8 @@ export function MagneticButton({
   }
 
   const variantClasses = {
-    primary:
-      'bg-gradient-to-br from-[var(--brand)] to-[var(--brand-2)] text-[var(--brand-foreground)] shadow-[inset_0_1px_0_rgba(255,255,255,0.42),0_12px_30px_-10px_color-mix(in_srgb,var(--brand)_70%,transparent)] hover:brightness-110',
-    glass:
-      'glass-surface liquid-rim text-foreground hover:border-[var(--brand)] hover:shadow-[0_14px_34px_-14px_color-mix(in_srgb,var(--brand)_55%,transparent)]',
+    primary: 'bg-primary text-primary-foreground hover:opacity-92 shadow-sm',
+    glass: 'glass-surface text-foreground hover:border-[var(--brand)]',
     ghost: 'text-foreground hover:bg-secondary/70',
   }[variant]
 
@@ -158,20 +156,12 @@ export function GlassCard({
       onPointerMove={handleMove}
       onPointerLeave={handleLeave}
       className={cn(
-        'glass-surface card-luxury liquid-rim relative overflow-hidden rounded-3xl transition-colors duration-300',
-        interactive && 'cursor-pointer hover:border-[color-mix(in_srgb,var(--brand)_55%,transparent)]',
+        'glass-surface relative overflow-hidden rounded-3xl transition-colors duration-300',
+        interactive && 'cursor-pointer hover:border-[color-mix(in_srgb,var(--brand)_50%,transparent)]',
         className,
       )}
       {...props}
     >
-      {/* Delicate top-edge prismatic reflection hairline */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-6 top-0 z-20 h-px opacity-75"
-        style={{
-          background: 'linear-gradient(90deg, transparent, var(--brand), var(--brand-2), transparent)',
-        }}
-      />
       <div
         ref={glowRef}
         aria-hidden="true"
@@ -250,28 +240,19 @@ interface SectionHeaderProps {
 export function SectionHeader({ index, eyebrow, title, accent, description, action }: SectionHeaderProps) {
   return (
     <SurpriseReveal className="mb-10 flex flex-col gap-5 sm:mb-14 md:flex-row md:items-end md:justify-between">
-      <div className="max-w-2xl space-y-3.5">
+      <div className="max-w-2xl space-y-3">
         <div className="flex items-center gap-3 font-mono text-xs tracking-wider uppercase text-muted-foreground">
-          <span
-            className="rounded-full px-2.5 py-0.5 text-[10px] font-semibold tracking-widest"
-            style={{
-              background: 'linear-gradient(135deg, color-mix(in srgb, var(--brand) 22%, transparent), color-mix(in srgb, var(--brand-2) 22%, transparent))',
-              border: '1px solid color-mix(in srgb, var(--brand) 42%, transparent)',
-              color: 'var(--brand)',
-            }}
-          >
-            {index}
-          </span>
-          <span
-            className="h-px w-10"
-            style={{ background: 'linear-gradient(90deg, var(--brand), transparent)' }}
-            aria-hidden="true"
-          />
-          <span className="text-foreground/80">{eyebrow}</span>
+          <span style={{ color: 'var(--brand)' }}>{index}</span>
+          <span className="h-px w-8 bg-border" aria-hidden="true" />
+          <span>{eyebrow}</span>
         </div>
         <h2 className="display-lg font-semibold text-foreground">
           {title}{' '}
-          {accent && <span className="font-editorial text-gradient-brand font-normal italic">{accent}</span>}
+          {accent && (
+            <span className="font-editorial font-normal italic" style={{ color: 'var(--brand)' }}>
+              {accent}
+            </span>
+          )}
         </h2>
         {description && <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">{description}</p>}
       </div>

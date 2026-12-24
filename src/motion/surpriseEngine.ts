@@ -97,7 +97,7 @@ export const THEME_TRANSITION_LABELS: Record<ThemeTransitionId, string> = {
   'velvet-cross': 'Velvet Crossfade',
 }
 
-export const SPLIT_EFFECTS: SplitTextEffect[] = ['rise', 'blur', 'flip', 'pop', 'skew', 'wave']
+export const SPLIT_EFFECTS: SplitTextEffect[] = ['rise', 'blur', 'flip', 'pop', 'skew']
 
 export const REVEAL_PRESETS: RevealPresetId[] = [
   'rise-settle',
