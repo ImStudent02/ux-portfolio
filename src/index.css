@@ -313,17 +313,17 @@
   text-shadow: 0 4px 28px var(--background), 0 0 14px color-mix(in srgb, var(--background) 90%, transparent);
 }
 
-/* Apple-inspired Water / Liquid Glass surface with visible backdrop refraction over the VectorBackdrop */
+/* Apple-inspired Water / Liquid Glass surface tuned for buttery 60/120fps GPU compositing */
 .glass-surface {
   position: relative;
   background: linear-gradient(
     145deg,
-    color-mix(in srgb, var(--glass-bg) 70%, rgba(255, 255, 255, 0.14)) 0%,
-    color-mix(in srgb, var(--glass-bg) 58%, transparent) 55%,
-    color-mix(in srgb, var(--glass-bg) 66%, var(--brand) 14%) 100%
+    color-mix(in srgb, var(--glass-bg) 76%, rgba(255, 255, 255, 0.14)) 0%,
+    color-mix(in srgb, var(--glass-bg) 66%, transparent) 55%,
+    color-mix(in srgb, var(--glass-bg) 72%, var(--brand) 14%) 100%
   );
-  backdrop-filter: blur(22px) saturate(195%);
-  -webkit-backdrop-filter: blur(22px) saturate(195%);
+  backdrop-filter: blur(12px) saturate(165%);
+  -webkit-backdrop-filter: blur(12px) saturate(165%);
   border: 1px solid var(--glass-border);
   box-shadow:
     inset 0 1px 0 var(--glass-highlight),
@@ -471,11 +471,10 @@
   color: transparent;
 }
 
-/* Tactile fine-art film grain overlay (pure inline SVG data URI, zero network requests) */
+/* Ultra-light pure CSS micro-grain (zero inline SVG feTurbulence CPU raster cost!) */
 .surface-grain {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
-  background-repeat: repeat;
-  background-size: 180px 180px;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.4) 0.6px, transparent 0.6px);
+  background-size: 6px 6px;
 }
 
 /* Luminous gradient pill for active navigation & primary accents */
