@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { AdminStudio } from '@/components/admin/AdminStudio'
 import { CaseStudyModal } from '@/components/portfolio/CaseStudyModal'
 import { HeroSection } from '@/components/portfolio/HeroSection'
 import { Navbar } from '@/components/portfolio/Navbar'
@@ -17,6 +16,11 @@ import { SurpriseProvider } from '@/motion/SurpriseProvider'
 import { prefersReducedMotion, pickNonRepeating, VIEW_TRANSITIONS } from '@/motion/surpriseEngine'
 import { PortfolioProvider, usePortfolio } from '@/store/portfolioStore'
 import type { ProjectItem, SectionId } from '@/types/portfolio'
+
+// Code-split the Admin Studio so public visitors never download editor code
+const AdminStudio = lazy(() =>
+  import('@/components/admin/AdminStudio').then((m) => ({ default: m.AdminStudio })),
+)
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -113,7 +117,15 @@ function PortfolioShell() {
 
       {view === 'admin' ? (
         <main id="main-content">
-          <AdminStudio onClose={closeAdmin} />
+          <Suspense
+            fallback={
+              <div className="flex min-h-screen items-center justify-center text-sm text-muted-foreground">
+                Loading Admin Studio…
+              </div>
+            }
+          >
+            <AdminStudio onClose={closeAdmin} />
+          </Suspense>
         </main>
       ) : (
         <>
