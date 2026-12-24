@@ -3,6 +3,7 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { Navbar } from '@/components/portfolio/Navbar'
 import { MobileTabDock } from '@/components/portfolio/MobileTabDock'
+import { LiquidGlassDefs } from '@/components/ui/LiquidGlassDefs'
 import {
   AboutSection,
   ContactFooter,
@@ -114,6 +115,7 @@ function PortfolioShell() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <LiquidGlassDefs />
       {/* Keyboard skip link for WCAG 2.2 compliance */}
       <a href="#main-content" className="skip-link">
         Skip to main content

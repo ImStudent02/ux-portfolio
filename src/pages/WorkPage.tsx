@@ -135,20 +135,36 @@ export function WorkPage({ onOpenProject, onOpenAdmin }: WorkPageProps) {
                     className="flex h-full w-full cursor-pointer flex-col text-left"
                   >
                     <div
-                      className="relative flex min-h-56 flex-col justify-between p-6 sm:p-8"
+                      className="relative flex aspect-[16/10] w-full flex-col justify-between overflow-hidden p-6 sm:p-8"
                       style={{
                         background: `linear-gradient(135deg, ${project.accentFrom} 0%, ${project.accentTo} 100%)`,
                       }}
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="rounded-full bg-black/30 px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-wider text-white backdrop-blur-md">
+                      {project.coverImage && (
+                        <img
+                          src={project.coverImage}
+                          alt={project.title}
+                          loading="lazy"
+                          decoding="async"
+                          onError={(e) => {
+                            e.currentTarget.style.display = 'none'
+                          }}
+                          className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-108"
+                        />
+                      )}
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/78 via-black/20 to-black/15"
+                      />
+                      <div className="relative z-10 flex items-center justify-between gap-2">
+                        <span className="rounded-full bg-black/35 px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-wider text-white backdrop-blur-md">
                           {project.category} · {project.year}
                         </span>
-                        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-md transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/25 text-white backdrop-blur-md transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
                           <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                         </span>
                       </div>
-                      <h2 className="mt-8 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+                      <h2 className="relative z-10 mt-8 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
                         {project.title}
                       </h2>
                     </div>

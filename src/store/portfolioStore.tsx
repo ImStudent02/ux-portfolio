@@ -33,14 +33,23 @@ function loadInitialData(): PortfolioData {
     if (!parsed || typeof parsed !== 'object' || !parsed.profile || !Array.isArray(parsed.projects)) {
       return DEFAULT_PORTFOLIO
     }
-    // Merge with defaults so newly added schema fields never break older exports
+    // Merge with defaults and backfill starter artwork paths so existing localStorage sessions get visuals immediately
+    const defaultProjectsById = new Map(DEFAULT_PORTFOLIO.projects.map((p) => [p.id, p]))
+    const hydratedProjects = parsed.projects.map((p) => {
+      const match = defaultProjectsById.get(p.id)
+      return match && !p.coverImage ? { ...p, coverImage: match.coverImage } : p
+    })
     return {
       ...DEFAULT_PORTFOLIO,
       ...parsed,
-      profile: { ...DEFAULT_PORTFOLIO.profile, ...parsed.profile },
+      profile: {
+        ...DEFAULT_PORTFOLIO.profile,
+        ...parsed.profile,
+        creatorImage: parsed.profile.creatorImage ?? DEFAULT_PORTFOLIO.profile.creatorImage,
+      },
       motion: { ...DEFAULT_PORTFOLIO.motion, ...parsed.motion },
       sections: parsed.sections?.length ? parsed.sections : DEFAULT_PORTFOLIO.sections,
-      projects: parsed.projects,
+      projects: hydratedProjects,
       playground: parsed.playground ?? DEFAULT_PORTFOLIO.playground,
       skills: parsed.skills ?? DEFAULT_PORTFOLIO.skills,
       experience: parsed.experience ?? DEFAULT_PORTFOLIO.experience,
