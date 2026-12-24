@@ -1,7 +1,6 @@
 import { ArrowUpRight, Compass, FolderKanban, Gamepad2, Mail, Sparkles } from 'lucide-react'
 import { synthFx } from '@/audio/synthFx'
 import { HeroSection } from '@/components/portfolio/HeroSection'
-import { MyMusicSection } from '@/components/portfolio/MyMusicSection'
 import { OrbCatcherGame } from '@/components/game/OrbCatcherGame'
 import { SectionHeader, SurpriseReveal } from '@/components/ui/MotionPrimitives'
 import type { RouteName } from '@/router/useHashRoute'
@@ -74,7 +73,6 @@ const LEVELS: {
 export function HomePage({ onNavigate, onOpenProject }: HomePageProps) {
   const { data } = usePortfolio()
   const featured = data.projects.slice(0, 3)
-  const showMusic = data.sections.find((s) => s.id === 'music')?.visible !== false
 
   return (
     <div>
@@ -212,15 +210,6 @@ export function HomePage({ onNavigate, onOpenProject }: HomePageProps) {
           <OrbCatcherGame />
         </div>
       </section>
-
-      {showMusic && (
-        <>
-          <div className="mx-auto max-w-6xl px-4 sm:px-8">
-            <div className="section-divider" aria-hidden="true" />
-          </div>
-          <MyMusicSection onOpenAdmin={() => onNavigate({ name: 'admin' })} />
-        </>
-      )}
 
       <div className="mx-auto max-w-6xl px-4 sm:px-8">
         <div className="section-divider" aria-hidden="true" />

@@ -35,12 +35,16 @@ const AdminStudio = lazy(() =>
 const SurpriseLabPage = lazy(() =>
   import('@/pages/SurpriseLabPage').then((m) => ({ default: m.SurpriseLabPage })),
 )
+const MusicPage = lazy(() =>
+  import('@/pages/MusicPage').then((m) => ({ default: m.MusicPage })),
+)
 
 const ROUTE_LABELS: Record<RouteName, string> = {
   home: 'Home',
   work: 'Exhibition Hall',
   'case-study': 'Case Study',
   lab: 'Surprise Lab',
+  music: 'Sound Room',
   about: 'About & Craft',
   contact: 'Contact',
   admin: 'Admin Studio',
@@ -82,11 +86,18 @@ function PortfolioShell() {
     })
   }, [route.raw])
 
-  // Navigate with a cinematic randomized dual-gradient wipe
+  // Navigate with a cinematic SVG warp (uses exclusive vinyl-soundwave animation for #/music!)
   const goTo = useCallback(
     (next: { name: RouteName; projectId?: string }, origin?: { x: number; y: number }, accent?: string) => {
       if (next.name === route.name && next.projectId === route.projectId) return
-      triggerPageCurtain(ROUTE_LABELS[next.name], () => navigate(next), accent, origin)
+      const isMusic = next.name === 'music'
+      triggerPageCurtain(
+        ROUTE_LABELS[next.name],
+        () => navigate(next),
+        isMusic ? '#ec4899' : accent,
+        origin,
+        isMusic ? 'vinyl-soundwave' : undefined,
+      )
     },
     [navigate, route.name, route.projectId, triggerPageCurtain],
   )
@@ -169,6 +180,16 @@ function PortfolioShell() {
             {route.name === 'lab' && (
               <Suspense fallback={PageFallback}>
                 <SurpriseLabPage />
+                <ContactFooter onOpenAdmin={() => goTo({ name: 'admin' })} />
+              </Suspense>
+            )}
+
+            {route.name === 'music' && (
+              <Suspense fallback={PageFallback}>
+                <MusicPage
+                  onBackHome={(o) => goTo({ name: 'home' }, o)}
+                  onOpenAdmin={(o) => goTo({ name: 'admin' }, o)}
+                />
                 <ContactFooter onOpenAdmin={() => goTo({ name: 'admin' })} />
               </Suspense>
             )}

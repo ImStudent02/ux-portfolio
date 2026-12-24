@@ -8,8 +8,9 @@ const STAGE_CODES: Record<RouteName, string> = {
   work: 'STAGE 01 // EXHIBITION',
   'case-study': 'STAGE 01.X // DOSSIER',
   lab: 'STAGE 02 // ARCADE LAB',
-  about: 'STAGE 03 // CODEX',
-  contact: 'STAGE 04 // SIGNAL',
+  music: 'STAGE 03 // SOUND ROOM',
+  about: 'STAGE 04 // CODEX',
+  contact: 'STAGE 05 // SIGNAL',
   admin: 'DEV // CONSOLE',
 }
 
