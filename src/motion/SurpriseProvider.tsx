@@ -8,7 +8,6 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { gsap } from 'gsap'
 import type { SplitTextEffect } from '@/components/SplitText'
 import { getThemeMeta, THEMES } from '@/data/themes'
 import {
@@ -56,128 +55,113 @@ export interface SurpriseContextValue {
 
 const SurpriseContext = createContext<SurpriseContextValue | null>(null)
 
-// Runs one of 10 randomized cinematic wipes when changing themes or switching pages
-function runThemeCurtain(
-  curtainEl: HTMLDivElement | null,
+// Pro live-pixel transition powered by the native View Transitions API.
+// Morphs the real rendered old page directly into the new page (zero flat colored curtains!).
+function runProViewTransition(
   transition: ThemeTransitionId,
   origin: { x: number; y: number },
-  overlayColor: string,
   applyChange: () => void,
 ) {
-  if (!curtainEl || prefersReducedMotion()) {
+  const doc = document as Document & {
+    startViewTransition?: (cb: () => void) => { ready: Promise<void>; finished: Promise<void> }
+  }
+
+  if (prefersReducedMotion() || typeof doc.startViewTransition !== 'function') {
     applyChange()
     return
   }
 
-  gsap.killTweensOf(curtainEl)
-  const w = window.innerWidth
-  const h = window.innerHeight
-  const rx = `${((origin.x / Math.max(w, 1)) * 100).toFixed(1)}%`
-  const ry = `${((origin.y / Math.max(h, 1)) * 100).toFixed(1)}%`
-
-  curtainEl.style.display = 'block'
-  curtainEl.style.background = overlayColor
-
-  const tl = gsap.timeline({
-    onComplete: () => {
-      curtainEl.style.display = 'none'
-      gsap.set(curtainEl, { clearProps: 'clipPath,opacity,transform' })
-    },
+  const vt = doc.startViewTransition(() => {
+    applyChange()
   })
 
-  switch (transition) {
-    case 'iris-expand':
-      tl.fromTo(
-        curtainEl,
-        { clipPath: `circle(0% at ${rx} ${ry})`, opacity: 0.96 },
-        { clipPath: `circle(150% at ${rx} ${ry})`, opacity: 1, duration: 0.4, ease: 'power3.inOut' },
+  vt.ready
+    .then(() => {
+      const w = window.innerWidth
+      const h = window.innerHeight
+      const maxRadius = Math.hypot(Math.max(origin.x, w - origin.x), Math.max(origin.y, h - origin.y))
+
+      if (transition === 'iris-reveal') {
+        document.documentElement.animate(
+          {
+            clipPath: [
+              `circle(0px at ${origin.x}px ${origin.y}px)`,
+              `circle(${Math.ceil(maxRadius)}px at ${origin.x}px ${origin.y}px)`,
+            ],
+          },
+          {
+            duration: 560,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            pseudoElement: '::view-transition-new(root)',
+          },
+        )
+        return
+      }
+
+      if (transition === 'focus-pull') {
+        document.documentElement.animate(
+          {
+            opacity: [0, 1],
+            filter: ['blur(14px)', 'blur(0px)'],
+            transform: ['scale(1.015)', 'scale(1)'],
+          },
+          {
+            duration: 460,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            pseudoElement: '::view-transition-new(root)',
+          },
+        )
+        return
+      }
+
+      if (transition === 'depth-morph') {
+        document.documentElement.animate(
+          {
+            opacity: [0, 1],
+            transform: ['scale(0.975)', 'scale(1)'],
+          },
+          {
+            duration: 420,
+            easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+            pseudoElement: '::view-transition-new(root)',
+          },
+        )
+        return
+      }
+
+      if (transition === 'horizon-blend') {
+        document.documentElement.animate(
+          {
+            opacity: [0, 1],
+            transform: ['translate3d(0, 18px, 0)', 'translate3d(0, 0, 0)'],
+          },
+          {
+            duration: 420,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            pseudoElement: '::view-transition-new(root)',
+          },
+        )
+        return
+      }
+
+      // velvet-cross
+      document.documentElement.animate(
+        { opacity: [0, 1] },
+        {
+          duration: 360,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          pseudoElement: '::view-transition-new(root)',
+        },
       )
-        .add(applyChange)
-        .to(curtainEl, { opacity: 0, duration: 0.4, ease: 'power2.out' })
-      return
-    case 'diagonal-slice':
-      tl.fromTo(
-        curtainEl,
-        { clipPath: 'polygon(0 0, 0 0, 0 100%, 0 100%)', opacity: 0.98 },
-        { clipPath: 'polygon(0 0, 140% 0, 100% 100%, 0 100%)', duration: 0.34, ease: 'expo.inOut' },
-      )
-        .add(applyChange)
-        .to(curtainEl, { clipPath: 'polygon(100% 0, 140% 0, 140% 100%, 100% 100%)', duration: 0.42, ease: 'expo.inOut' })
-      return
-    case 'shutter-blinds':
-      tl.fromTo(
-        curtainEl,
-        { clipPath: 'inset(50% 0% 50% 0%)', opacity: 0.98 },
-        { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.32, ease: 'power3.inOut' },
-      )
-        .add(applyChange)
-        .to(curtainEl, { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.4, ease: 'power3.inOut' })
-      return
-    case 'curtain-sweep':
-      tl.fromTo(
-        curtainEl,
-        { clipPath: 'inset(0% 100% 0% 0%)', opacity: 0.98 },
-        { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.34, ease: 'power3.inOut' },
-      )
-        .add(applyChange)
-        .to(curtainEl, { clipPath: 'inset(0% 0% 0% 100%)', duration: 0.4, ease: 'power3.inOut' })
-      return
-    case 'diamond-open':
-      tl.fromTo(
-        curtainEl,
-        { clipPath: 'polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%)', opacity: 0.98 },
-        { clipPath: 'polygon(50% -40%, 140% 50%, 50% 140%, -40% 50%)', duration: 0.4, ease: 'power3.inOut' },
-      )
-        .add(applyChange)
-        .to(curtainEl, { opacity: 0, duration: 0.38, ease: 'power2.out' })
-      return
-    case 'split-doors':
-      tl.fromTo(
-        curtainEl,
-        { clipPath: 'inset(0% 50% 0% 50%)', opacity: 0.98 },
-        { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.32, ease: 'power3.inOut' },
-      )
-        .add(applyChange)
-        .to(curtainEl, { clipPath: 'inset(0% 50% 0% 50%)', duration: 0.38, ease: 'power3.inOut' })
-      return
-    case 'corner-wipe':
-      tl.fromTo(
-        curtainEl,
-        { clipPath: 'polygon(100% 0, 100% 0, 100% 0)', opacity: 0.98 },
-        { clipPath: 'polygon(100% -60%, 160% 140%, -80% 100%)', duration: 0.42, ease: 'expo.inOut' },
-      )
-        .add(applyChange)
-        .to(curtainEl, { opacity: 0, duration: 0.38, ease: 'power2.out' })
-      return
-    case 'oval-cinema':
-      tl.fromTo(
-        curtainEl,
-        { clipPath: 'ellipse(0% 0% at 50% 50%)', opacity: 0.98 },
-        { clipPath: 'ellipse(130% 110% at 50% 50%)', duration: 0.4, ease: 'power3.inOut' },
-      )
-        .add(applyChange)
-        .to(curtainEl, { clipPath: 'ellipse(0% 110% at 50% 50%)', duration: 0.4, ease: 'power3.inOut' })
-      return
-    case 'zigzag-slice':
-      tl.fromTo(
-        curtainEl,
-        { clipPath: 'polygon(0 0, 0 0, 0 50%, 0 100%, 0 100%)', opacity: 0.98 },
-        { clipPath: 'polygon(0 0, 120% 0, 100% 50%, 120% 100%, 0 100%)', duration: 0.38, ease: 'expo.inOut' },
-      )
-        .add(applyChange)
-        .to(curtainEl, { clipPath: 'polygon(100% 0, 120% 0, 100% 50%, 120% 100%, 100% 100%)', duration: 0.4, ease: 'expo.inOut' })
-      return
-    default:
-      tl.fromTo(curtainEl, { opacity: 0 }, { opacity: 0.92, duration: 0.28, ease: 'power2.in' })
-        .add(applyChange)
-        .to(curtainEl, { opacity: 0, duration: 0.42, ease: 'power2.out' })
-  }
+    })
+    .catch(() => {
+      // Ignore interrupted transitions gracefully
+    })
 }
 
 export function SurpriseProvider({ children }: { children: ReactNode }) {
   const { data, updateMotion } = usePortfolio()
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const curtainRef = useRef<HTMLDivElement>(null)
   const shapesRef = useRef<SurpriseShape[]>([])
   const rafRef = useRef<number>(0)
   const lastFrameRef = useRef<number>(0)
@@ -418,8 +402,7 @@ export function SurpriseProvider({ children }: { children: ReactNode }) {
       }
 
       const transition = pickNonRepeating('theme', THEME_TRANSITIONS)
-      const curtainBg = `linear-gradient(135deg, ${targetMeta.brand} 0%, ${targetMeta.brand2} 100%)`
-      runThemeCurtain(curtainRef.current, transition, point, curtainBg, () => {
+      runProViewTransition(transition, point, () => {
         updateMotion({ theme: nextTheme })
       })
       const tLabel = THEME_TRANSITION_LABELS[transition]
@@ -442,20 +425,16 @@ export function SurpriseProvider({ children }: { children: ReactNode }) {
   )
 
   const triggerPageCurtain = useCallback(
-    (label: string, applyRoute: () => void, accentColor?: string, origin?: { x: number; y: number }) => {
+    (label: string, applyRoute: () => void, _accentColor?: string, origin?: { x: number; y: number }) => {
       const current = motionRef.current
       if (!current.surpriseEnabled || prefersReducedMotion()) {
         applyRoute()
         return
       }
-      const theme = getThemeMeta(current.theme)
       const transition = pickNonRepeating('page-curtain', THEME_TRANSITIONS)
       const point = origin ?? { x: window.innerWidth * 0.5, y: window.innerHeight * 0.08 }
-      const bg = accentColor
-        ? `linear-gradient(135deg, ${accentColor} 0%, ${theme.brand2} 100%)`
-        : `linear-gradient(135deg, ${theme.brand} 0%, ${theme.brand2} 100%)`
 
-      runThemeCurtain(curtainRef.current, transition, point, bg, applyRoute)
+      runProViewTransition(transition, point, applyRoute)
       const tLabel = THEME_TRANSITION_LABELS[transition]
       setLastSurprise(`${label} · ${tLabel}`)
       setSurpriseCount((c) => c + 1)
@@ -535,13 +514,6 @@ export function SurpriseProvider({ children }: { children: ReactNode }) {
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-[90]"
         style={{ width: '100vw', height: '100vh' }}
-      />
-
-      {/* Full-viewport randomized curtain layer for theme & page wipes */}
-      <div
-        ref={curtainRef}
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-[95] hidden"
       />
 
       {/* Accessible live-region toast (lifted above mobile bottom tab dock) */}

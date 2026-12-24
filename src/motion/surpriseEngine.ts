@@ -18,18 +18,13 @@ export type ClickEffectId =
   | 'crosshair-snap'
   | 'aurora-bloom'
 
-// 10 distinct theme & page wipe transitions
+// 5 pro optical live-pixel transitions (View Transitions API — zero cheesy colored curtains)
 export type ThemeTransitionId =
-  | 'iris-expand'
-  | 'curtain-sweep'
-  | 'shutter-blinds'
-  | 'diagonal-slice'
-  | 'bloom-fade'
-  | 'diamond-open'
-  | 'split-doors'
-  | 'corner-wipe'
-  | 'oval-cinema'
-  | 'zigzag-slice'
+  | 'iris-reveal'
+  | 'focus-pull'
+  | 'depth-morph'
+  | 'horizon-blend'
+  | 'velvet-cross'
 
 // 10 distinct ScrollTrigger entrance presets
 export type RevealPresetId =
@@ -44,16 +39,13 @@ export type RevealPresetId =
   | 'drop-in'
   | 'angle-drift'
 
-// 8 distinct page / modal entrances
+// 5 pro optical page / modal entrances (no slideshow side-swipes)
 export type ViewTransitionId =
-  | 'rise-fade'
-  | 'depth-scale'
-  | 'curtain-left'
-  | 'curtain-right'
-  | 'curtain-up'
-  | 'tilt-settle'
-  | 'soft-zoom-out'
-  | 'perspective-lift'
+  | 'focus-pull'
+  | 'depth-push'
+  | 'velvet-fade'
+  | 'micro-lift'
+  | 'perspective-settle'
 
 export const CLICK_EFFECTS: ClickEffectId[] = [
   'pulse-ring',
@@ -90,29 +82,19 @@ export const CLICK_EFFECT_LABELS: Record<ClickEffectId, string> = {
 }
 
 export const THEME_TRANSITIONS: ThemeTransitionId[] = [
-  'iris-expand',
-  'curtain-sweep',
-  'shutter-blinds',
-  'diagonal-slice',
-  'bloom-fade',
-  'diamond-open',
-  'split-doors',
-  'corner-wipe',
-  'oval-cinema',
-  'zigzag-slice',
+  'iris-reveal',
+  'focus-pull',
+  'depth-morph',
+  'horizon-blend',
+  'velvet-cross',
 ]
 
 export const THEME_TRANSITION_LABELS: Record<ThemeTransitionId, string> = {
-  'iris-expand': 'Iris Expand',
-  'curtain-sweep': 'Curtain Sweep',
-  'shutter-blinds': 'Shutter Blinds',
-  'diagonal-slice': 'Diagonal Slice',
-  'bloom-fade': 'Radial Bloom',
-  'diamond-open': 'Diamond Open',
-  'split-doors': 'Split Doors',
-  'corner-wipe': 'Corner Wipe',
-  'oval-cinema': 'Cinema Oval',
-  'zigzag-slice': 'Angular Split',
+  'iris-reveal': 'Iris Reveal',
+  'focus-pull': 'Focus Pull',
+  'depth-morph': 'Depth Morph',
+  'horizon-blend': 'Horizon Blend',
+  'velvet-cross': 'Velvet Crossfade',
 }
 
 export const SPLIT_EFFECTS: SplitTextEffect[] = ['rise', 'blur', 'flip', 'pop', 'skew', 'wave']
@@ -131,14 +113,11 @@ export const REVEAL_PRESETS: RevealPresetId[] = [
 ]
 
 export const VIEW_TRANSITIONS: ViewTransitionId[] = [
-  'rise-fade',
-  'depth-scale',
-  'curtain-left',
-  'curtain-right',
-  'curtain-up',
-  'tilt-settle',
-  'soft-zoom-out',
-  'perspective-lift',
+  'focus-pull',
+  'depth-push',
+  'velvet-fade',
+  'micro-lift',
+  'perspective-settle',
 ]
 
 // Remembers recent picks per pool so users never see repeats close together

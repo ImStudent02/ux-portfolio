@@ -36,23 +36,23 @@ export function CaseStudyModal({ project, projects, onClose, onSelect }: CaseStu
     if (!project || !panelRef.current || prefersReducedMotion()) return
     const variant = pickNonRepeating('modal', VIEW_TRANSITIONS)
     const from: gsap.TweenVars =
-      variant === 'depth-scale'
-        ? { opacity: 0, scale: 0.92, y: 20 }
-        : variant === 'curtain-left'
-          ? { opacity: 0, x: 48 }
-          : variant === 'tilt-settle'
-            ? { opacity: 0, y: 36, rotation: -1.4 }
-            : { opacity: 0, y: 40 }
+      variant === 'depth-push'
+        ? { opacity: 0, scale: 0.96, y: 12 }
+        : variant === 'focus-pull'
+          ? { opacity: 0, filter: 'blur(8px)', scale: 1.02 }
+          : variant === 'perspective-settle'
+            ? { opacity: 0, y: 18, rotationX: -3, transformPerspective: 900 }
+            : { opacity: 0, y: 18 }
 
     gsap.fromTo(panelRef.current, from, {
       opacity: 1,
-      x: 0,
       y: 0,
       scale: 1,
-      rotation: 0,
-      duration: 0.48,
-      ease: 'power3.out',
-      clearProps: 'transform',
+      rotationX: 0,
+      filter: 'blur(0px)',
+      duration: 0.44,
+      ease: 'expo.out',
+      clearProps: 'transform,filter',
     })
   }, [project])
 
