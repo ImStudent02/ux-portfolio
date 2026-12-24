@@ -1,25 +1,32 @@
-// Crisp, theme-reactive SVG vector backdrop sitting behind every page.
-// Gives translucent water-glass cards, navbars, and docks rich shapes & color waves
-// to visibly refract and blur underneath with near-zero CPU/memory cost.
+// Fast, theme-reactive SVG vector backdrop sitting behind every page.
+// Uses pure CSS radial gradients (no expensive filter: blur(100px) GPU passes!)
+// so water-glass cards refract rich shapes & color smoothly at a locked 60fps.
 export function VectorBackdrop() {
   return (
     <div
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
     >
-      {/* Slow-drifting vibrant ambient light orbs matching the active theme */}
+      {/* Pure radial-gradient color orbs — zero blur pass, smooth 60fps on every GPU */}
       <div
-        className="animate-drift-a absolute -top-32 -left-24 h-[46vw] max-h-[620px] w-[46vw] max-w-[620px] rounded-full opacity-45 blur-[85px]"
-        style={{ background: 'var(--brand)' }}
-      />
-      <div
-        className="animate-drift-b absolute top-[28%] -right-32 h-[42vw] max-h-[560px] w-[42vw] max-w-[560px] rounded-full opacity-38 blur-[95px]"
-        style={{ background: 'var(--brand-2)' }}
-      />
-      <div
-        className="animate-drift-a absolute -bottom-40 left-[22%] h-[40vw] max-h-[520px] w-[40vw] max-w-[520px] rounded-full opacity-28 blur-[100px]"
+        className="animate-drift-a absolute -top-40 -left-32 h-[54vw] max-h-[680px] w-[54vw] max-w-[680px] rounded-full will-change-transform"
         style={{
-          background: 'linear-gradient(135deg, var(--brand), var(--brand-2))',
+          background:
+            'radial-gradient(circle, color-mix(in srgb, var(--brand) 38%, transparent) 0%, color-mix(in srgb, var(--brand) 14%, transparent) 42%, transparent 72%)',
+        }}
+      />
+      <div
+        className="animate-drift-b absolute top-[22%] -right-40 h-[50vw] max-h-[640px] w-[50vw] max-w-[640px] rounded-full will-change-transform"
+        style={{
+          background:
+            'radial-gradient(circle, color-mix(in srgb, var(--brand-2) 34%, transparent) 0%, color-mix(in srgb, var(--brand-2) 12%, transparent) 44%, transparent 72%)',
+        }}
+      />
+      <div
+        className="absolute -bottom-44 left-[20%] h-[46vw] max-h-[580px] w-[46vw] max-w-[580px] rounded-full"
+        style={{
+          background:
+            'radial-gradient(circle, color-mix(in srgb, var(--brand) 22%, transparent) 0%, transparent 70%)',
         }}
       />
 
@@ -44,7 +51,6 @@ export function VectorBackdrop() {
           </pattern>
         </defs>
 
-        {/* Subtle architectural dot matrix */}
         <rect width="1440" height="900" fill="url(#vb-dots)" />
 
         {/* Flowing organic ribbon wave curves */}
@@ -83,7 +89,7 @@ export function VectorBackdrop() {
           <circle cx="240" cy="670" r="235" strokeWidth="0.9" strokeDasharray="6 12" />
         </g>
 
-        {/* Crisp faceted vector ribbons for dramatic glass refraction underneath cards */}
+        {/* Crisp faceted vector planes for visible refraction under cards */}
         <path
           d="M 1020 -40 L 1260 120 L 1140 360 L 900 200 Z"
           fill="var(--brand)"
@@ -99,7 +105,6 @@ export function VectorBackdrop() {
           strokeWidth="1"
         />
 
-        {/* Diagonal architectural precision hairlines */}
         <line x1="0" y1="900" x2="540" y2="0" stroke="var(--brand)" strokeOpacity="0.1" strokeWidth="1" />
         <line x1="920" y1="900" x2="1440" y2="120" stroke="var(--brand-2)" strokeOpacity="0.1" strokeWidth="1" />
       </svg>
