@@ -26,6 +26,9 @@ import type { ProjectItem } from '@/types/portfolio'
 gsap.registerPlugin(ScrollTrigger)
 
 // Code-split heavier pages so initial landing loads fast
+const AdminAuthGate = lazy(() =>
+  import('@/components/admin/AdminAuthGate').then((m) => ({ default: m.AdminAuthGate })),
+)
 const AdminStudio = lazy(() =>
   import('@/components/admin/AdminStudio').then((m) => ({ default: m.AdminStudio })),
 )
@@ -124,7 +127,11 @@ function PortfolioShell() {
       {route.name === 'admin' ? (
         <main id="main-content" ref={stageRef} className="relative z-10">
           <Suspense fallback={PageFallback}>
-            <AdminStudio onClose={() => goTo({ name: 'home' })} />
+            <AdminAuthGate onBackHome={() => goTo({ name: 'home' })}>
+              {({ email, onLogout }) => (
+                <AdminStudio onClose={() => goTo({ name: 'home' })} adminEmail={email} onLogout={onLogout} />
+              )}
+            </AdminAuthGate>
           </Suspense>
         </main>
       ) : (

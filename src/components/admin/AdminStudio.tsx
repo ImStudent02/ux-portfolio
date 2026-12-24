@@ -12,6 +12,7 @@ import {
   KeyRound,
   Layers,
   LayoutDashboard,
+  LogOut,
   RotateCcw,
   Sparkles,
   Undo2,
@@ -43,7 +44,15 @@ const TABS: { id: AdminTab; label: string; icon: typeof LayoutDashboard }[] = [
 
 // Full dynamic Admin Studio panel (#admin).
 // Every edit persists instantly to localStorage and updates the live portfolio reactively.
-export function AdminStudio({ onClose }: { onClose: () => void }) {
+export function AdminStudio({
+  onClose,
+  adminEmail,
+  onLogout,
+}: {
+  onClose: () => void
+  adminEmail?: string
+  onLogout?: () => Promise<void> | void
+}) {
   const {
     data,
     canUndo,
@@ -117,7 +126,7 @@ export function AdminStudio({ onClose }: { onClose: () => void }) {
             <div>
               <h1 className="text-sm font-semibold text-foreground sm:text-base">Admin Studio</h1>
               <p className="hidden text-[11px] text-muted-foreground sm:block">
-                Changes auto-save locally · Share via JSON export
+                {adminEmail ? `Signed in as ${adminEmail}` : 'Changes auto-save locally · Share via JSON export'}
               </p>
             </div>
           </div>
@@ -143,6 +152,16 @@ export function AdminStudio({ onClose }: { onClose: () => void }) {
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">Export JSON</span>
             </button>
+            {onLogout && (
+              <button
+                type="button"
+                onClick={() => void onLogout()}
+                className="press-feedback inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-secondary/70 px-3 text-xs font-medium text-foreground hover:border-destructive/50 hover:text-destructive"
+              >
+                <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="hidden sm:inline">Sign Out</span>
+              </button>
+            )}
           </div>
         </header>
 
