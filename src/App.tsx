@@ -51,38 +51,31 @@ function PortfolioShell() {
   const { route, navigate } = useHashRoute()
   const stageRef = useRef<HTMLDivElement>(null)
 
-  // Animate each page arrival with a non-repeating GSAP entrance
+  // Animate each page arrival with a subtle optical focus/depth entrance (no slideshow swipes)
   useEffect(() => {
     const el = stageRef.current
     if (!el || prefersReducedMotion()) return
     const variant = pickNonRepeating('view', VIEW_TRANSITIONS)
     const from: gsap.TweenVars =
-      variant === 'depth-scale'
-        ? { opacity: 0, scale: 0.94 }
-        : variant === 'soft-zoom-out'
-          ? { opacity: 0, scale: 1.05 }
-          : variant === 'curtain-left'
-            ? { opacity: 0, x: 42 }
-            : variant === 'curtain-right'
-              ? { opacity: 0, x: -42 }
-              : variant === 'curtain-up'
-                ? { opacity: 0, y: 34 }
-                : variant === 'tilt-settle'
-                  ? { opacity: 0, y: 26, rotation: -1.4 }
-                  : variant === 'perspective-lift'
-                    ? { opacity: 0, y: 32, rotationX: -8, transformPerspective: 900 }
-                    : { opacity: 0, y: 18 }
+      variant === 'focus-pull'
+        ? { opacity: 0.2, filter: 'blur(8px)', scale: 1.012 }
+        : variant === 'depth-push'
+          ? { opacity: 0.15, scale: 0.985 }
+          : variant === 'micro-lift'
+            ? { opacity: 0.15, y: 14 }
+            : variant === 'perspective-settle'
+              ? { opacity: 0.2, y: 14, rotationX: -2.5, transformPerspective: 1000 }
+              : { opacity: 0.2 }
 
     gsap.fromTo(el, from, {
       opacity: 1,
-      x: 0,
       y: 0,
       scale: 1,
-      rotation: 0,
       rotationX: 0,
-      duration: 0.48,
-      ease: 'power3.out',
-      clearProps: 'transform',
+      filter: 'blur(0px)',
+      duration: 0.42,
+      ease: 'expo.out',
+      clearProps: 'transform,filter',
       onComplete: () => ScrollTrigger.refresh(),
     })
   }, [route.raw])
