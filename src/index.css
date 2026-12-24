@@ -4,7 +4,7 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
 
-@custom-variant dark (&:is([data-theme="obsidian"] *, [data-theme="cobalt"] *, [data-theme="emerald"] *));
+@custom-variant dark (&:is([data-theme="obsidian"] *, [data-theme="cobalt"] *, [data-theme="emerald"] *, [data-theme="prism"] *));
 
 @theme inline {
   --font-sans: 'Geist Variable', system-ui, -apple-system, sans-serif;
@@ -202,6 +202,41 @@
   --hero-glow: radial-gradient(58% 48% at 50% 42%, rgba(52, 211, 153, 0.13), rgba(16, 185, 129, 0.06) 45%, transparent 74%);
   --hero-scrim: radial-gradient(ellipse 60% 48% at 50% 50%, rgba(5, 17, 14, 0.58) 0%, rgba(5, 17, 14, 0.28) 55%, rgba(5, 17, 14, 0) 84%);
   --grid-line: rgba(110, 231, 183, 0.048);
+}
+
+/* Aurora Prism — vibrant multi-color creator theme (high-contrast white text over plum-indigo canvas) */
+[data-theme="prism"] {
+  color-scheme: dark;
+  --background: #100622;
+  --foreground: #ffffff;
+  --card: #190d33;
+  --card-foreground: #ffffff;
+  --popover: #1d103b;
+  --popover-foreground: #ffffff;
+  --primary: #ff5ea8;
+  --primary-foreground: #120417;
+  --secondary: #26144d;
+  --secondary-foreground: #fdf4ff;
+  --muted: #211142;
+  --muted-foreground: #e2d4ff;
+  --accent: #321a63;
+  --accent-foreground: #ffffff;
+  --destructive: #ff5b6e;
+  --border: rgba(255, 150, 215, 0.24);
+  --input: rgba(255, 150, 215, 0.3);
+  --ring: #22d3ee;
+  --brand: #ff5ea8;
+  --brand-2: #22d3ee;
+  --brand-foreground: #120417;
+  --glass-bg: rgba(24, 10, 48, 0.78);
+  --glass-border: rgba(255, 180, 230, 0.24);
+  --glass-highlight: rgba(255, 230, 250, 0.28);
+  --hero-glow:
+    radial-gradient(45% 42% at 24% 28%, rgba(255, 94, 168, 0.32), transparent 68%),
+    radial-gradient(45% 42% at 76% 32%, rgba(34, 211, 238, 0.28), transparent 68%),
+    radial-gradient(50% 45% at 50% 74%, rgba(253, 224, 71, 0.16), transparent 70%);
+  --hero-scrim: radial-gradient(ellipse 62% 50% at 50% 50%, rgba(16, 6, 34, 0.62) 0%, rgba(16, 6, 34, 0.3) 56%, rgba(16, 6, 34, 0) 85%);
+  --grid-line: rgba(255, 160, 230, 0.065);
 }
 
 /* Base layer: Apple-inspired optical typography, accessible focus rings, smooth clearance */

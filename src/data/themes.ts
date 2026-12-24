@@ -68,6 +68,19 @@ export const THEMES: ThemeMeta[] = [
     threeSecondary: '#a3e635',
     threeParticles: '#d1fae5',
   },
+  {
+    id: 'prism',
+    name: 'Prism',
+    mode: 'dark',
+    description: 'Vibrant multi-color aurora pop: magenta, cyan, violet & sunset gold.',
+    bg: '#100622',
+    fg: '#ffffff',
+    brand: '#ff5ea8',
+    brand2: '#22d3ee',
+    threePrimary: '#ff5ea8',
+    threeSecondary: '#22d3ee',
+    threeParticles: '#fde047',
+  },
 ]
 
 export function getThemeMeta(id: ThemeId): ThemeMeta {

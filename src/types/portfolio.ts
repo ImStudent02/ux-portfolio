@@ -1,7 +1,7 @@
 // Central typed schema for the entire dynamically scalable portfolio.
 // Every section, project, theme, and motion setting is driven by these types.
 
-export type ThemeId = 'obsidian' | 'porcelain' | 'cobalt' | 'terracotta' | 'emerald'
+export type ThemeId = 'obsidian' | 'porcelain' | 'cobalt' | 'terracotta' | 'emerald' | 'prism'
 
 export type SectionId = 'hero' | 'work' | 'playground' | 'skills' | 'experience' | 'about' | 'contact'
 
