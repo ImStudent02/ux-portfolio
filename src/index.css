@@ -573,3 +573,22 @@
 .skip-link:focus {
   transform: translateY(0);
 }
+
+/* My Music GPU-only vinyl rotation & equalizer bars */
+@keyframes vinyl-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.vinyl-spin {
+  animation: vinyl-spin 11s linear infinite;
+  will-change: transform;
+}
+
+@keyframes eq-bounce {
+  0%, 100% { transform: scaleY(0.24); }
+  50% { transform: scaleY(1); }
+}
+.eq-bar {
+  animation: eq-bounce 0.85s ease-in-out infinite;
+  will-change: transform;
+}
