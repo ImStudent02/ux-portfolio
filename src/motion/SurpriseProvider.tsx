@@ -23,6 +23,8 @@ import {
   type SurpriseShape,
   type ThemeTransitionId,
 } from '@/motion/surpriseEngine'
+import { SvgTransitionStage, type SvgTransitionHandle } from '@/components/ui/SvgTransitionStage'
+import { synthFx } from '@/audio/synthFx'
 import { usePortfolio } from '@/store/portfolioStore'
 import type { ThemeId } from '@/types/portfolio'
 
@@ -162,6 +164,7 @@ function runProViewTransition(
 export function SurpriseProvider({ children }: { children: ReactNode }) {
   const { data, updateMotion } = usePortfolio()
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const svgTransRef = useRef<SvgTransitionHandle>(null)
   const shapesRef = useRef<SurpriseShape[]>([])
   const rafRef = useRef<number>(0)
   const lastFrameRef = useRef<number>(0)
@@ -402,9 +405,19 @@ export function SurpriseProvider({ children }: { children: ReactNode }) {
       }
 
       const transition = pickNonRepeating('theme', THEME_TRANSITIONS)
-      runProViewTransition(transition, point, () => {
-        updateMotion({ theme: nextTheme })
-      })
+      if (svgTransRef.current) {
+        svgTransRef.current.play(
+          `THEME // ${targetMeta.name}`,
+          () => {
+            updateMotion({ theme: nextTheme })
+          },
+          targetMeta.brand,
+        )
+      } else {
+        runProViewTransition(transition, point, () => {
+          updateMotion({ theme: nextTheme })
+        })
+      }
       const tLabel = THEME_TRANSITION_LABELS[transition]
       setLastSurprise(tLabel)
       setSurpriseCount((c) => c + 1)
@@ -425,16 +438,19 @@ export function SurpriseProvider({ children }: { children: ReactNode }) {
   )
 
   const triggerPageCurtain = useCallback(
-    (label: string, applyRoute: () => void, _accentColor?: string, origin?: { x: number; y: number }) => {
+    (label: string, applyRoute: () => void, accentColor?: string, origin?: { x: number; y: number }) => {
       const current = motionRef.current
       if (!current.surpriseEnabled || prefersReducedMotion()) {
         applyRoute()
         return
       }
       const transition = pickNonRepeating('page-curtain', THEME_TRANSITIONS)
-      const point = origin ?? { x: window.innerWidth * 0.5, y: window.innerHeight * 0.08 }
-
-      runProViewTransition(transition, point, applyRoute)
+      if (svgTransRef.current) {
+        svgTransRef.current.play(label, applyRoute, accentColor)
+      } else {
+        const point = origin ?? { x: window.innerWidth * 0.5, y: window.innerHeight * 0.08 }
+        runProViewTransition(transition, point, applyRoute)
+      }
       const tLabel = THEME_TRANSITION_LABELS[transition]
       setLastSurprise(`${label} · ${tLabel}`)
       setSurpriseCount((c) => c + 1)
@@ -452,6 +468,7 @@ export function SurpriseProvider({ children }: { children: ReactNode }) {
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) {
         return
       }
+      synthFx.click()
       fireBurstAt(e.clientX, e.clientY)
       const nx = (e.clientX / Math.max(window.innerWidth, 1)) * 2 - 1
       const ny = -(e.clientY / Math.max(window.innerHeight, 1)) * 2 + 1
@@ -515,6 +532,9 @@ export function SurpriseProvider({ children }: { children: ReactNode }) {
         className="pointer-events-none fixed inset-0 z-[90]"
         style={{ width: '100vw', height: '100vh' }}
       />
+
+      {/* Animated SVG route/theme portal transition overlay */}
+      <SvgTransitionStage ref={svgTransRef} />
 
       {/* Accessible live-region toast (lifted above mobile bottom tab dock) */}
       <div

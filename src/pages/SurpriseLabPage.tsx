@@ -4,6 +4,7 @@ import { Flame, Orbit, RotateCcw, Sparkles, Trophy, Waves } from 'lucide-react'
 import { GlassCard, MagneticButton, SectionHeader, ThemeOrbPicker } from '@/components/ui/MotionPrimitives'
 import { PlaygroundSection } from '@/components/portfolio/PlaygroundSection'
 import { PatternShowcase } from '@/components/portfolio/PatternShowcase'
+import { OrbCatcherGame } from '@/components/game/OrbCatcherGame'
 import { getThemeMeta } from '@/data/themes'
 import { useSurprise } from '@/motion/SurpriseProvider'
 import { CLICK_EFFECTS, prefersReducedMotion, THEME_TRANSITIONS } from '@/motion/surpriseEngine'
@@ -244,6 +245,9 @@ export function SurpriseLabPage() {
               <ThemeOrbPicker compact />
             </GlassCard>
           </div>
+
+          {/* Toy #0: Playable Pulse Catch Arcade Mini-Game */}
+          <OrbCatcherGame />
 
           {/* Toy #1: Interactive Gravity Spark Cannon */}
           <GlassCard tilt={false} className="overflow-hidden">
