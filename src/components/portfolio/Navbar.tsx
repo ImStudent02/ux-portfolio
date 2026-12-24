@@ -70,9 +70,9 @@ export function Navbar({ activeRoute, onNavigate }: NavbarProps) {
                 aria-current={active ? 'page' : undefined}
                 title={item.hint}
                 className={cn(
-                  'press-feedback cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all',
+                  'press-feedback cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-medium transition-all',
                   active
-                    ? 'pill-gradient-active'
+                    ? 'bg-primary text-primary-foreground shadow-sm'
                     : 'text-muted-foreground hover:bg-secondary/80 hover:text-foreground',
                 )}
               >
@@ -118,7 +118,7 @@ export function Navbar({ activeRoute, onNavigate }: NavbarProps) {
           <button
             type="button"
             onClick={(e) => onNavigate({ name: 'admin' }, { x: e.clientX, y: e.clientY })}
-            className="press-feedback badge-shimmer inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-primary px-3 text-xs font-semibold text-primary-foreground shadow-sm transition-all hover:brightness-110 sm:px-3.5"
+            className="press-feedback inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-primary px-3 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 sm:px-3.5"
             aria-label="Open Admin Studio"
           >
             <Settings2 className="h-3.5 w-3.5" aria-hidden="true" />

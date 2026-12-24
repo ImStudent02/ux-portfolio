@@ -37,9 +37,9 @@ export function MobileTabDock({ activeRoute, onNavigate }: MobileTabDockProps) {
               onClick={(e) => onNavigate({ name: tab.name }, { x: e.clientX, y: e.clientY })}
               aria-current={active ? 'page' : undefined}
               className={cn(
-                'press-feedback relative flex min-h-12 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-2xl transition-all',
+                'press-feedback relative flex min-h-12 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-2xl transition-colors',
                 active
-                  ? 'pill-gradient-active'
+                  ? 'bg-primary text-primary-foreground shadow-sm'
                   : 'text-muted-foreground hover:text-foreground',
               )}
             >
