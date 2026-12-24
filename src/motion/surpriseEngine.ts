@@ -159,11 +159,11 @@ export function pickNonRepeating<T extends string>(poolKey: string, items: reado
 export function getIntensityFactor(intensity: SurpriseIntensity): number {
   switch (intensity) {
     case 'subtle':
-      return 0.85
+      return 0.42
     case 'playful':
-      return 1.65
+      return 0.92
     default:
-      return 1.28
+      return 0.58
   }
 }
 
