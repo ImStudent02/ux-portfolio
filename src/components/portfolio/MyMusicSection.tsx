@@ -8,6 +8,7 @@ import {
   Pause,
   Play,
   PlayCircle,
+  Search,
   Settings2,
   SkipBack,
   SkipForward,
@@ -42,6 +43,8 @@ export function MyMusicSection({ onOpenAdmin }: MyMusicSectionProps) {
   const tracks = data.music
 
   const [selectedId, setSelectedId] = useState<string>('')
+  const [query, setQuery] = useState('')
+  const [moodFilter, setMoodFilter] = useState('All')
   const [uploadSrc, setUploadSrc] = useState<string | null>(null)
   const [uploadError, setUploadError] = useState<string | null>(null)
   const [isPlaying, setIsPlaying] = useState(false)
@@ -59,6 +62,24 @@ export function MyMusicSection({ onOpenAdmin }: MyMusicSectionProps) {
 
   const activeIndex = activeTrack ? tracks.findIndex((t) => t.id === activeTrack.id) : -1
   const isNativeAudio = activeTrack?.sourceType === 'upload' || activeTrack?.sourceType === 'url'
+
+  const moods = useMemo(() => {
+    const unique = Array.from(new Set(tracks.map((t) => t.mood).filter(Boolean)))
+    return ['All', ...unique]
+  }, [tracks])
+
+  const filteredTracks = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return tracks.filter((t) => {
+      const moodOk = moodFilter === 'All' || t.mood === moodFilter
+      const queryOk =
+        !q ||
+        t.title.toLowerCase().includes(q) ||
+        t.artist.toLowerCase().includes(q) ||
+        t.mood.toLowerCase().includes(q)
+      return moodOk && queryOk
+    })
+  }, [moodFilter, query, tracks])
 
   const embedInfo = useMemo(() => {
     if (!activeTrack || activeTrack.sourceType === 'upload') return null
@@ -483,7 +504,7 @@ export function MyMusicSection({ onOpenAdmin }: MyMusicSectionProps) {
               <GlassCard tilt={false} className="flex h-full flex-col gap-4 p-5 sm:p-6">
                 <div className="flex items-center justify-between">
                   <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
-                    Playlist Queue ({tracks.length})
+                    Playlist Queue ({filteredTracks.length}/{tracks.length})
                   </p>
                   <button
                     type="button"
@@ -494,42 +515,86 @@ export function MyMusicSection({ onOpenAdmin }: MyMusicSectionProps) {
                   </button>
                 </div>
 
+                {/* Search + mood filter pills for quick browsing across larger playlists */}
+                {tracks.length > 6 && (
+                  <div className="space-y-2.5">
+                    <div className="relative">
+                      <Search
+                        className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
+                        aria-hidden="true"
+                      />
+                      <input
+                        type="search"
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                        placeholder="Search tracks, artist, mood…"
+                        aria-label="Search playlist tracks"
+                        className="h-9 w-full rounded-xl border border-input bg-background/70 pr-3 pl-9 text-xs text-foreground placeholder:text-muted-foreground/60 focus:border-[var(--brand)] focus:outline-none"
+                      />
+                    </div>
+                    {moods.length > 2 && (
+                      <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5">
+                        {moods.map((m) => (
+                          <button
+                            key={m}
+                            type="button"
+                            onClick={() => setMoodFilter(m)}
+                            className={cn(
+                              'shrink-0 cursor-pointer rounded-full border px-2.5 py-1 text-[10px] font-medium transition-colors',
+                              moodFilter === m
+                                ? 'border-transparent bg-primary text-primary-foreground'
+                                : 'border-border bg-background/50 text-muted-foreground hover:text-foreground',
+                            )}
+                          >
+                            {m}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 <div className="max-h-[420px] space-y-2 overflow-y-auto pr-1">
-                  {tracks.map((track, idx) => {
-                    const active = track.id === activeTrack.id
-                    const meta = SOURCE_META[track.sourceType]
-                    const Icon = meta.icon
-                    return (
-                      <button
-                        key={track.id}
-                        type="button"
-                        onClick={() => selectTrack(track)}
-                        className={cn(
-                          'press-feedback flex w-full cursor-pointer items-center gap-3 rounded-2xl border p-3 text-left transition-all',
-                          active
-                            ? 'border-[var(--brand)] bg-secondary/80 shadow-sm'
-                            : 'border-border bg-background/40 hover:border-white/25 hover:bg-secondary/45',
-                        )}
-                      >
-                        <span
-                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white"
-                          style={{ background: track.coverColor || 'var(--brand)' }}
-                          aria-hidden="true"
+                  {filteredTracks.length === 0 ? (
+                    <p className="py-8 text-center text-xs text-muted-foreground">No tracks match your filter.</p>
+                  ) : (
+                    filteredTracks.map((track) => {
+                      const idx = tracks.findIndex((t) => t.id === track.id)
+                      const active = track.id === activeTrack.id
+                      const meta = SOURCE_META[track.sourceType]
+                      const Icon = meta.icon
+                      return (
+                        <button
+                          key={track.id}
+                          type="button"
+                          onClick={() => selectTrack(track)}
+                          className={cn(
+                            'press-feedback flex w-full cursor-pointer items-center gap-3 rounded-2xl border p-3 text-left transition-all',
+                            active
+                              ? 'border-[var(--brand)] bg-secondary/80 shadow-sm'
+                              : 'border-border bg-background/40 hover:border-white/25 hover:bg-secondary/45',
+                          )}
                         >
-                          <Icon className="h-4 w-4" />
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-semibold text-foreground">{track.title}</p>
-                          <p className="truncate text-xs text-muted-foreground">
-                            {track.artist} · {meta.label}
-                          </p>
-                        </div>
-                        <span className="font-mono text-[11px] text-muted-foreground">
-                          {String(idx + 1).padStart(2, '0')}
-                        </span>
-                      </button>
-                    )
-                  })}
+                          <span
+                            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white"
+                            style={{ background: track.coverColor || 'var(--brand)' }}
+                            aria-hidden="true"
+                          >
+                            <Icon className="h-4 w-4" />
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-sm font-semibold text-foreground">{track.title}</p>
+                            <p className="truncate text-xs text-muted-foreground">
+                              {track.artist} · {track.mood}
+                            </p>
+                          </div>
+                          <span className="font-mono text-[11px] text-muted-foreground">
+                            {String(idx + 1).padStart(2, '0')}
+                          </span>
+                        </button>
+                      )
+                    })
+                  )}
                 </div>
               </GlassCard>
             </SurpriseReveal>
