@@ -1,0 +1,146 @@
+import { ArrowDownRight, Settings2, Shuffle, Sparkles } from 'lucide-react'
+import SplitText from '@/components/SplitText'
+import { KineticStage } from '@/components/three/KineticStage'
+import { MagneticButton, SurpriseCounterPill } from '@/components/ui/MotionPrimitives'
+import { useSurprise } from '@/motion/SurpriseProvider'
+import { usePortfolio } from '@/store/portfolioStore'
+
+interface HeroSectionProps {
+  onOpenAdmin: () => void
+}
+
+// Full-viewport editorial hero layered over the interactive Three.js sculpture.
+// Clicking the headline or "Shuffle FX" randomizes the SplitText animation live.
+export function HeroSection({ onOpenAdmin }: HeroSectionProps) {
+  const { data } = usePortfolio()
+  const { heroEffect, heroShuffleKey, shuffleHeroEffect, fireBurstRain, triggerShockwave, notify } = useSurprise()
+
+  const handleShuffle = () => {
+    const next = shuffleHeroEffect()
+    triggerShockwave(0, 0)
+    notify(`Hero FX: ${next}`, 'SplitText randomized')
+  }
+
+  return (
+    <section
+      id="hero"
+      className="bg-architectural-grid relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden px-4 pt-28 pb-10 sm:px-8 sm:pt-32 sm:pb-12"
+    >
+      {/* Ambient radial theme glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{ background: 'var(--hero-glow)' }}
+      />
+
+      {/* Interactive Three.js WebGL sculpture */}
+      <KineticStage themeId={data.motion.theme} enabled={data.motion.threeStage} />
+
+      {/* Top metadata row */}
+      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3">
+        <div className="glass-surface inline-flex items-center gap-2.5 rounded-full px-3.5 py-1.5 text-xs font-medium text-foreground">
+          <span className="relative flex h-2 w-2" aria-hidden="true">
+            <span
+              className="animate-pulse-dot absolute inset-0 rounded-full"
+              style={{ background: 'var(--brand)' }}
+            />
+            <span className="relative h-2 w-2 rounded-full" style={{ background: 'var(--brand)' }} />
+          </span>
+          <span>{data.profile.availability}</span>
+        </div>
+
+        <SurpriseCounterPill />
+      </div>
+
+      {/* Main editorial centerpiece */}
+      <div className="relative z-10 mx-auto my-auto flex w-full max-w-6xl flex-col items-center py-12 text-center sm:py-16">
+        <p className="mb-5 font-mono text-xs tracking-[0.2em] uppercase text-muted-foreground sm:text-sm">
+          {data.profile.role} · {data.profile.location}
+        </p>
+
+        <h1 className="display-xl max-w-5xl font-semibold text-foreground">
+          <button
+            type="button"
+            onClick={handleShuffle}
+            className="cursor-pointer rounded-2xl text-inherit transition-opacity hover:opacity-90 focus-visible:outline-2"
+            title="Click to randomize text animation"
+          >
+            <SplitText
+              key={`top-${heroShuffleKey}-${data.profile.headlineTop}`}
+              text={data.profile.headlineTop}
+              tag="span"
+              className="block"
+              effect={heroEffect}
+              splitType="chars"
+              delay={32}
+              duration={0.95}
+              trigger="load"
+            />
+            <span className="font-editorial block font-normal italic" style={{ color: 'var(--brand)' }}>
+              <SplitText
+                key={`accent-${heroShuffleKey}-${data.profile.headlineAccent}`}
+                text={data.profile.headlineAccent}
+                tag="span"
+                effect={heroEffect}
+                splitType="words"
+                delay={70}
+                duration={1.05}
+                trigger="load"
+              />
+            </span>
+          </button>
+        </h1>
+
+        <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground sm:mt-8 sm:text-lg md:text-xl">
+          {data.profile.tagline}
+        </p>
+
+        {/* Primary CTA cluster */}
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:mt-10">
+          <a href="#work" className="inline-flex">
+            <MagneticButton size="lg" variant="primary">
+              <span>Explore Work</span>
+              <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
+            </MagneticButton>
+          </a>
+
+          <MagneticButton size="lg" variant="glass" onClick={handleShuffle}>
+            <Shuffle className="h-4 w-4" style={{ color: 'var(--brand)' }} aria-hidden="true" />
+            <span>Shuffle FX</span>
+          </MagneticButton>
+
+          <MagneticButton size="lg" variant="glass" onClick={onOpenAdmin}>
+            <Settings2 className="h-4 w-4" aria-hidden="true" />
+            <span>Admin Studio</span>
+          </MagneticButton>
+        </div>
+
+        {/* Playful subtle hint */}
+        <button
+          type="button"
+          onClick={fireBurstRain}
+          className="mt-6 inline-flex cursor-pointer items-center gap-1.5 font-mono text-[11px] tracking-wider uppercase text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <Sparkles className="h-3 w-3" style={{ color: 'var(--brand)' }} aria-hidden="true" />
+          <span>Click anywhere for a random surprise · {heroEffect} mode</span>
+        </button>
+      </div>
+
+      {/* Bottom metrics strip driven by Admin profile metrics */}
+      <div className="relative z-10 mx-auto w-full max-w-6xl">
+        <div className="glass-surface grid grid-cols-2 divide-x divide-y divide-border rounded-3xl sm:grid-cols-4 sm:divide-y-0">
+          {data.profile.metrics.map((metric) => (
+            <div key={metric.id} className="flex flex-col items-center justify-center px-4 py-4 text-center sm:py-5">
+              <span className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+                {metric.value}
+              </span>
+              <span className="mt-1 font-mono text-[11px] tracking-wider uppercase text-muted-foreground">
+                {metric.label}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
