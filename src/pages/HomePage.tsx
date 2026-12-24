@@ -1,6 +1,8 @@
-import { Aperture, ArrowUpRight, Compass, FolderKanban, Mail, Sparkles } from 'lucide-react'
+import { ArrowUpRight, Compass, FolderKanban, Gamepad2, Mail, Sparkles } from 'lucide-react'
+import { synthFx } from '@/audio/synthFx'
 import { HeroSection } from '@/components/portfolio/HeroSection'
-import { GlassCard, SectionHeader, SurpriseReveal } from '@/components/ui/MotionPrimitives'
+import { OrbCatcherGame } from '@/components/game/OrbCatcherGame'
+import { SectionHeader, SurpriseReveal } from '@/components/ui/MotionPrimitives'
 import type { RouteName } from '@/router/useHashRoute'
 import { usePortfolio } from '@/store/portfolioStore'
 import type { ProjectItem } from '@/types/portfolio'
@@ -10,252 +12,264 @@ interface HomePageProps {
   onOpenProject: (project: ProjectItem, origin?: { x: number; y: number }) => void
 }
 
-const PORTALS: {
+const LEVELS: {
   route: RouteName
-  index: string
+  code: string
+  tag: string
   title: string
   subtitle: string
+  image: string
   accent: string
   icon: typeof Sparkles
 }[] = [
   {
     route: 'work',
-    index: '01',
-    title: 'Exhibition Hall',
-    subtitle: 'Full magazine-style case studies with parallax art, metrics, and interactive chapters.',
-    accent: 'linear-gradient(135deg, #38bdf8, #818cf8)',
+    code: '01',
+    tag: 'EXHIBITION',
+    title: 'Case Study Worlds',
+    subtitle: 'Full-bleed interactive dossiers with parallax photography and phase explorers.',
+    image: '/images/proj-kinetik.jpg',
+    accent: '#38bdf8',
     icon: FolderKanban,
   },
   {
     route: 'lab',
-    index: '02',
-    title: 'Surprise Lab Arcade',
-    subtitle: 'Just here to play? Launch physics orbs, jam on the ripple pad, and unlock every effect.',
-    accent: 'linear-gradient(135deg, #c084fc, #f472b6)',
-    icon: Sparkles,
+    code: '02',
+    tag: 'ARCADE LAB',
+    title: 'Toys, Physics & Code',
+    subtitle: 'Gravity orb cannon, 16-pad visual synth, and copyable UI/UX code patterns.',
+    image: '/images/proj-luma.jpg',
+    accent: '#ff5ea8',
+    icon: Gamepad2,
   },
   {
     route: 'about',
-    index: '03',
-    title: 'Craft & Journey',
-    subtitle: 'Word-by-word scrubbed manifesto, dual opposing marquees, skills, and sticky timeline.',
-    accent: 'linear-gradient(135deg, #34d399, #2dd4bf)',
+    code: '03',
+    tag: 'CODEX',
+    title: 'Craft, Lore & Stack',
+    subtitle: 'Scrubbed manifesto, opposing marquees, capability rings, and sticky timeline.',
+    image: '/images/proj-pulse.jpg',
+    accent: '#34d399',
     icon: Compass,
   },
   {
     route: 'contact',
-    index: '04',
-    title: 'Say Hello',
-    subtitle: 'Leave a live vibe reaction, grab the email, or start a collaboration.',
-    accent: 'linear-gradient(135deg, #fb923c, #facc15)',
+    code: '04',
+    tag: 'SIGNAL',
+    title: 'Vibe Wall & Comms',
+    subtitle: 'Drop live reaction sparks or open a direct channel for collaborations.',
+    image: '/images/proj-verso.jpg',
+    accent: '#fb923c',
     icon: Mail,
   },
 ]
 
-// Multi-page Home: iconic 3D Hero Stage + interactive Room Portals + featured Case Study teasers.
+// Art-Gaming Developer Home Experience:
+// - Zero boring 2x2 card grid!
+// - Interactive Level-Select World Map connected by an animated glowing SVG constellation path.
+// - Full-bleed swipeable Visual Reel strip.
+// - Live playable PULSE CATCH mini-game right on Home.
+// - Diagonal chamfered Boss/Quest showcase bands for featured Case Studies.
 export function HomePage({ onNavigate, onOpenProject }: HomePageProps) {
   const { data } = usePortfolio()
-  const featured = data.projects.slice(0, 2)
+  const featured = data.projects.slice(0, 3)
 
   return (
     <div>
       <HeroSection onOpenAdmin={() => onNavigate({ name: 'admin' })} />
 
-      {/* Instagram-Creator Visual Reels / Story Strip (swipeable on mobile!) */}
-      {data.projects.length > 0 && (
-        <section id="visual-feed" className="px-4 py-12 sm:px-8 sm:py-16">
-          <div className="mx-auto max-w-6xl">
-            <div className="mb-6 flex items-end justify-between gap-4">
-              <div>
-                <p className="inline-flex items-center gap-2 font-mono text-xs tracking-wider uppercase" style={{ color: 'var(--brand)' }}>
-                  <Aperture className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Visual Feed · Creator Reels</span>
-                </p>
-                <h2 className="mt-1 font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-                  Nature, light &amp;{' '}
-                  <span className="font-editorial font-normal italic" style={{ color: 'var(--brand)' }}>
-                    liquid glass.
-                  </span>
-                </h2>
-              </div>
-              <span className="hidden font-mono text-[11px] uppercase tracking-wider text-muted-foreground sm:inline">
-                Swipe or tap any frame
-              </span>
-            </div>
-
-            <div className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 md:grid md:grid-cols-4 md:overflow-visible">
-              {data.projects.slice(0, 4).map((project) => (
-                <button
-                  key={`reel-${project.id}`}
-                  type="button"
-                  onClick={(e) => onOpenProject(project, { x: e.clientX, y: e.clientY })}
-                  className="liquid-rim press-feedback group relative aspect-[4/5] w-[72vw] max-w-[280px] shrink-0 cursor-pointer snap-start overflow-hidden rounded-[2rem] border border-white/15 text-left shadow-xl md:w-auto md:max-w-none"
-                  style={{
-                    background: `linear-gradient(155deg, ${project.accentFrom} 0%, ${project.accentTo} 100%)`,
-                  }}
-                >
-                  {project.coverImage && (
-                    <img
-                      src={project.coverImage}
-                      alt={project.title}
-                      loading="lazy"
-                      decoding="async"
-                      onError={(e) => {
-                        e.currentTarget.style.display = 'none'
-                      }}
-                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
-                    />
-                  )}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent"
-                  />
-                  <div className="glass-surface absolute inset-x-3 bottom-3 rounded-2xl p-3.5 text-white">
-                    <p className="font-mono text-[10px] uppercase tracking-wider text-white/80">
-                      {project.category} · {project.year}
-                    </p>
-                    <p className="mt-0.5 truncate text-sm font-semibold text-white">{project.title}</p>
-                  </div>
-                </button>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Four distinct rooms / portals */}
-      <section id="portals" className="px-4 py-20 sm:px-8 sm:py-28">
+      {/* Level-Select World Map connected by animated SVG path */}
+      <section id="world-map" className="relative px-4 py-20 sm:px-8 sm:py-28">
         <div className="mx-auto max-w-6xl">
           <SectionHeader
-            index="01"
-            eyebrow="Choose Your Room"
-            title="Every tab is a"
-            accent="different world."
-            description="Built as a true multi-page playground — each room has its own mood, transition curtain, and interactive choreography."
+            index="MAP"
+            eyebrow="Select Your Level"
+            title="Enter the"
+            accent="universe."
+            description="Every stage warps with choreographed SVG portal animations — no boring static templates."
           />
 
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:gap-6">
-            {PORTALS.map((portal, idx) => {
-              const Icon = portal.icon
-              return (
-                <SurpriseReveal key={portal.route} delay={idx * 0.06}>
-                  <GlassCard interactive className="group h-full">
+          <div className="relative">
+            {/* Animated SVG constellation spline linking all 4 stages on desktop */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 1100 180"
+              preserveAspectRatio="none"
+              className="pointer-events-none absolute top-1/2 left-0 hidden h-32 w-full -translate-y-1/2 opacity-50 lg:block"
+            >
+              <path
+                d="M 40 120 C 240 10, 320 170, 550 80 C 780 -10, 880 170, 1060 60"
+                fill="none"
+                stroke="var(--brand)"
+                strokeWidth="2"
+                strokeDasharray="10 10"
+                className="animate-svg-dash"
+              />
+            </svg>
+
+            <div className="relative z-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+              {LEVELS.map((level, idx) => {
+                const Icon = level.icon
+                return (
+                  <SurpriseReveal
+                    key={level.route}
+                    delay={idx * 0.06}
+                    className={idx % 2 === 1 ? 'lg:translate-y-8' : ''}
+                  >
                     <button
                       type="button"
-                      onClick={(e) => onNavigate({ name: portal.route }, { x: e.clientX, y: e.clientY })}
-                      className="flex h-full w-full cursor-pointer flex-col justify-between gap-8 p-7 text-left sm:p-9"
+                      onMouseEnter={() => synthFx.hover()}
+                      onClick={(e) => onNavigate({ name: level.route }, { x: e.clientX, y: e.clientY })}
+                      className="hud-chamfer press-feedback group relative flex aspect-[4/5] w-full cursor-pointer flex-col justify-between overflow-hidden border border-white/15 p-6 text-left shadow-2xl"
+                      style={{ background: '#090c14' }}
                     >
-                      <div className="flex items-center justify-between">
-                        <span
-                          className="flex h-12 w-12 items-center justify-center rounded-2xl text-white shadow-md"
-                          style={{ background: portal.accent }}
-                          aria-hidden="true"
-                        >
-                          <Icon className="h-5 w-5" />
-                        </span>
-                        <span className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-widest text-muted-foreground">
-                          {portal.index}
-                          <ArrowUpRight
-                            className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                            style={{ color: 'var(--brand)' }}
-                            aria-hidden="true"
-                          />
-                        </span>
-                      </div>
+                      <img
+                        src={level.image}
+                        alt={level.title}
+                        loading="lazy"
+                        decoding="async"
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none'
+                        }}
+                        className="absolute inset-0 h-full w-full object-cover opacity-72 transition-transform duration-700 ease-out group-hover:scale-112"
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-gradient-to-t from-black/92 via-black/35 to-black/30 transition-opacity group-hover:opacity-90"
+                      />
 
-                      <div>
-                        <h3 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-                          {portal.title}
-                        </h3>
-                        <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground sm:text-base">
-                          {portal.subtitle}
-                        </p>
-                      </div>
-
+                      {/* Animated glowing accent frame bar */}
                       <span
-                        className="font-mono text-xs font-medium uppercase tracking-widest"
-                        style={{ color: 'var(--brand)' }}
-                      >
-                        Enter room →
-                      </span>
+                        aria-hidden="true"
+                        className="absolute inset-x-0 top-0 h-1 transition-all duration-300 group-hover:h-1.5"
+                        style={{ background: level.accent, boxShadow: `0 0 16px ${level.accent}` }}
+                      />
+
+                      <div className="relative z-10 flex items-start justify-between">
+                        <span
+                          className="flex h-10 w-10 items-center justify-center rounded-xl text-white backdrop-blur-md"
+                          style={{ background: 'rgba(0,0,0,0.48)', border: `1px solid ${level.accent}` }}
+                        >
+                          <Icon className="h-4.5 w-4.5" style={{ color: level.accent }} aria-hidden="true" />
+                        </span>
+                        <span className="font-heading text-4xl font-bold leading-none text-white/25 transition-colors group-hover:text-white/75">
+                          {level.code}
+                        </span>
+                      </div>
+
+                      <div className="relative z-10 space-y-2">
+                        <p className="font-mono text-[10px] font-semibold tracking-[0.22em] uppercase" style={{ color: level.accent }}>
+                          // {level.tag}
+                        </p>
+                        <h3 className="font-heading text-xl font-bold tracking-tight text-white">
+                          {level.title}
+                        </h3>
+                        <p className="text-xs leading-relaxed text-white/78">{level.subtitle}</p>
+                        <span
+                          className="inline-flex items-center gap-1 pt-2 font-mono text-[11px] font-semibold uppercase tracking-widest text-white"
+                        >
+                          <span>Enter Level</span>
+                          <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" style={{ color: level.accent }} aria-hidden="true" />
+                        </span>
+                      </div>
                     </button>
-                  </GlassCard>
-                </SurpriseReveal>
-              )
-            })}
+                  </SurpriseReveal>
+                )
+              })}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Featured Case Study preview linking to full dedicated Case Study pages */}
+      {/* Playable Arcade Mini-Game directly on Home! */}
+      <section id="arcade-preview" className="px-4 py-14 sm:px-8 sm:py-20">
+        <div className="mx-auto max-w-6xl">
+          <SectionHeader
+            index="PLAY"
+            eyebrow="Entertainment First"
+            title="Play before you"
+            accent="read."
+            description="Toggle SFX in the bottom-right corner for procedural synth chimes while you dodge hazards and chain combos."
+          />
+          <OrbCatcherGame />
+        </div>
+      </section>
+
+      {/* Full-bleed asymmetric Featured Quest Strips (no boxy card grid!) */}
       {featured.length > 0 && (
-        <section id="featured" className="px-4 py-12 sm:px-8 sm:py-20">
-          <div className="mx-auto max-w-6xl">
+        <section id="featured-quests" className="px-4 py-16 sm:px-8 sm:py-24">
+          <div className="mx-auto max-w-6xl space-y-8">
             <SectionHeader
-              index="02"
-              eyebrow="Featured Stories"
+              index="QUEST"
+              eyebrow="Featured Missions"
               title="Open a full"
-              accent="case study."
-              description="Each story opens as its own full-screen editorial page with parallax art, interactive chapters, and measured outcomes."
+              accent="dossier."
               action={
                 <button
                   type="button"
                   onClick={(e) => onNavigate({ name: 'work' }, { x: e.clientX, y: e.clientY })}
                   className="press-feedback inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-secondary/70 px-4 text-xs font-medium text-foreground hover:border-[var(--brand)]"
                 >
-                  <span>Browse all {data.projects.length}</span>
+                  <span>All {data.projects.length} missions</span>
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               }
             />
 
-            <div className="grid gap-6 md:grid-cols-2">
+            <div className="space-y-6">
               {featured.map((project, idx) => (
-                <SurpriseReveal key={project.id} delay={idx * 0.08}>
-                  <GlassCard interactive className="group h-full">
-                    <button
-                      type="button"
-                      onClick={(e) => onOpenProject(project, { x: e.clientX, y: e.clientY })}
-                      className="flex h-full w-full cursor-pointer flex-col text-left"
-                    >
-                      <div
-                        className="relative flex min-h-60 flex-col justify-between overflow-hidden p-6 sm:p-8"
-                        style={{
-                          background: `linear-gradient(135deg, ${project.accentFrom} 0%, ${project.accentTo} 100%)`,
+                <SurpriseReveal key={project.id} delay={idx * 0.06}>
+                  <button
+                    type="button"
+                    onMouseEnter={() => synthFx.hover()}
+                    onClick={(e) => onOpenProject(project, { x: e.clientX, y: e.clientY })}
+                    className="hud-chamfer press-feedback group relative flex min-h-60 w-full cursor-pointer items-end overflow-hidden border border-white/15 p-7 text-left shadow-2xl sm:min-h-72 sm:p-10"
+                    style={{
+                      background: `linear-gradient(125deg, ${project.accentFrom} 0%, ${project.accentTo} 100%)`,
+                    }}
+                  >
+                    {project.coverImage && (
+                      <img
+                        src={project.coverImage}
+                        alt={project.title}
+                        loading="lazy"
+                        decoding="async"
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none'
                         }}
-                      >
-                        {project.coverImage && (
-                          <img
-                            src={project.coverImage}
-                            alt={project.title}
-                            loading="lazy"
-                            decoding="async"
-                            onError={(e) => {
-                              e.currentTarget.style.display = 'none'
-                            }}
-                            className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                          />
-                        )}
-                        <div
-                          aria-hidden="true"
-                          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/15"
-                        />
-                        <span className="relative z-10 w-fit rounded-full bg-black/35 px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-wider text-white backdrop-blur-md">
-                          {project.category} · {project.year}
-                        </span>
-                        <h3 className="relative z-10 mt-8 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+                        className="absolute inset-0 h-full w-full object-cover opacity-85 transition-transform duration-700 ease-out group-hover:scale-106"
+                      />
+                    )}
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/55 to-black/15"
+                    />
+
+                    {/* Giant ghost numeral */}
+                    <span
+                      aria-hidden="true"
+                      className="font-heading absolute top-4 right-6 text-7xl font-bold leading-none text-white/15 transition-all group-hover:text-white/35 sm:text-9xl"
+                    >
+                      0{idx + 1}
+                    </span>
+
+                    <div className="relative z-10 flex w-full flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                      <div className="max-w-2xl">
+                        <p className="font-mono text-xs font-medium tracking-[0.22em] uppercase text-white/80">
+                          // {project.category} · {project.year} · {project.role}
+                        </p>
+                        <h3 className="mt-2 font-heading text-3xl font-bold tracking-tight text-white sm:text-5xl">
                           {project.title}
                         </h3>
+                        <p className="mt-2 text-sm text-white/85 sm:text-base">{project.subtitle}</p>
                       </div>
-                      <div className="flex flex-1 flex-col justify-between gap-4 p-6">
-                        <p className="text-sm leading-relaxed text-muted-foreground">{project.subtitle}</p>
-                        <span className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-widest" style={{ color: 'var(--brand)' }}>
-                          Read full case study
-                          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                        </span>
-                      </div>
-                    </button>
-                  </GlassCard>
+
+                      <span className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full border border-white/30 bg-white/15 px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-widest text-white backdrop-blur-md transition-colors group-hover:bg-white group-hover:text-black">
+                        <span>Open Dossier</span>
+                        <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                    </div>
+                  </button>
                 </SurpriseReveal>
               ))}
             </div>

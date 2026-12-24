@@ -443,6 +443,27 @@
   animation-play-state: paused;
 }
 
+/* Art-gaming chamfered corners & animated SVG constellation dash */
+.hud-chamfer {
+  clip-path: polygon(
+    22px 0%,
+    100% 0%,
+    100% calc(100% - 22px),
+    calc(100% - 22px) 100%,
+    0% 100%,
+    0% 22px
+  );
+  border-radius: 4px;
+}
+
+@keyframes svg-dash-flow {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -40; }
+}
+.animate-svg-dash {
+  animation: svg-dash-flow 1.8s linear infinite;
+}
+
 /* Native View Transitions API: live-pixel morphing without flat colored curtains */
 ::view-transition-old(root),
 ::view-transition-new(root) {
