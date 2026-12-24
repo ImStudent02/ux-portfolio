@@ -66,13 +66,13 @@
   --input: rgba(255, 255, 255, 0.18);
   --ring: #7dd3fc;
   --brand: #7dd3fc;
-  --brand-2: #60a5fa;
+  --brand-2: #818cf8;
   --brand-foreground: #04101f;
-  --glass-bg: rgba(10, 13, 21, 0.8);
-  --glass-border: rgba(255, 255, 255, 0.15);
-  --glass-highlight: rgba(255, 255, 255, 0.18);
-  --hero-glow: radial-gradient(55% 48% at 50% 42%, rgba(56, 189, 248, 0.14), rgba(99, 102, 241, 0.06) 45%, transparent 74%);
-  --hero-scrim: radial-gradient(ellipse 68% 58% at 50% 50%, rgba(7, 9, 14, 0.86) 0%, rgba(7, 9, 14, 0.62) 48%, rgba(7, 9, 14, 0) 82%);
+  --glass-bg: rgba(10, 13, 21, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.16);
+  --glass-highlight: rgba(255, 255, 255, 0.22);
+  --hero-glow: radial-gradient(58% 50% at 50% 42%, rgba(56, 189, 248, 0.2), rgba(129, 140, 248, 0.09) 45%, transparent 74%);
+  --hero-scrim: radial-gradient(ellipse 60% 48% at 50% 50%, rgba(7, 9, 14, 0.58) 0%, rgba(7, 9, 14, 0.28) 55%, rgba(7, 9, 14, 0) 84%);
   --grid-line: rgba(255, 255, 255, 0.032);
 }
 
@@ -104,7 +104,7 @@
   --glass-border: rgba(15, 23, 42, 0.11);
   --glass-highlight: rgba(255, 255, 255, 0.95);
   --hero-glow: radial-gradient(58% 48% at 50% 42%, rgba(29, 78, 216, 0.09), rgba(2, 132, 199, 0.05) 45%, transparent 74%);
-  --hero-scrim: radial-gradient(ellipse 68% 58% at 50% 50%, rgba(248, 247, 244, 0.9) 0%, rgba(248, 247, 244, 0.68) 48%, rgba(248, 247, 244, 0) 82%);
+  --hero-scrim: radial-gradient(ellipse 60% 48% at 50% 50%, rgba(248, 247, 244, 0.66) 0%, rgba(248, 247, 244, 0.34) 55%, rgba(248, 247, 244, 0) 84%);
   --grid-line: rgba(15, 23, 42, 0.04);
 }
 
@@ -136,7 +136,7 @@
   --glass-border: rgba(148, 197, 255, 0.18);
   --glass-highlight: rgba(186, 230, 253, 0.2);
   --hero-glow: radial-gradient(58% 48% at 50% 42%, rgba(56, 189, 248, 0.14), rgba(96, 165, 250, 0.07) 45%, transparent 74%);
-  --hero-scrim: radial-gradient(ellipse 68% 58% at 50% 50%, rgba(6, 16, 30, 0.86) 0%, rgba(6, 16, 30, 0.62) 48%, rgba(6, 16, 30, 0) 82%);
+  --hero-scrim: radial-gradient(ellipse 60% 48% at 50% 50%, rgba(6, 16, 30, 0.58) 0%, rgba(6, 16, 30, 0.28) 55%, rgba(6, 16, 30, 0) 84%);
   --grid-line: rgba(148, 197, 255, 0.055);
 }
 
@@ -168,7 +168,7 @@
   --glass-border: rgba(30, 19, 15, 0.12);
   --glass-highlight: rgba(255, 255, 255, 0.9);
   --hero-glow: radial-gradient(58% 48% at 50% 42%, rgba(180, 57, 14, 0.1), rgba(217, 119, 6, 0.05) 45%, transparent 74%);
-  --hero-scrim: radial-gradient(ellipse 68% 58% at 50% 50%, rgba(252, 244, 235, 0.9) 0%, rgba(252, 244, 235, 0.68) 48%, rgba(252, 244, 235, 0) 82%);
+  --hero-scrim: radial-gradient(ellipse 60% 48% at 50% 50%, rgba(252, 244, 235, 0.66) 0%, rgba(252, 244, 235, 0.34) 55%, rgba(252, 244, 235, 0) 84%);
   --grid-line: rgba(30, 19, 15, 0.042);
 }
 
@@ -200,7 +200,7 @@
   --glass-border: rgba(110, 231, 183, 0.18);
   --glass-highlight: rgba(167, 243, 208, 0.2);
   --hero-glow: radial-gradient(58% 48% at 50% 42%, rgba(52, 211, 153, 0.13), rgba(16, 185, 129, 0.06) 45%, transparent 74%);
-  --hero-scrim: radial-gradient(ellipse 68% 58% at 50% 50%, rgba(5, 17, 14, 0.86) 0%, rgba(5, 17, 14, 0.62) 48%, rgba(5, 17, 14, 0) 82%);
+  --hero-scrim: radial-gradient(ellipse 60% 48% at 50% 50%, rgba(5, 17, 14, 0.58) 0%, rgba(5, 17, 14, 0.28) 55%, rgba(5, 17, 14, 0) 84%);
   --grid-line: rgba(110, 231, 183, 0.048);
 }
 
@@ -269,6 +269,11 @@
 .font-editorial {
   font-family: var(--font-serif);
   letter-spacing: -0.015em;
+}
+
+/* Crisp legibility halo so hero typography pops cleanly over the animated 3D stage */
+.hero-text-crisp {
+  text-shadow: 0 2px 24px var(--background), 0 0 10px color-mix(in srgb, var(--background) 85%, transparent);
 }
 
 /* Apple-style translucent surface with bright top specular edge */
