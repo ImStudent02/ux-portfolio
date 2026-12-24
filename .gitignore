@@ -12,6 +12,12 @@ dist
 dist-ssr
 *.local
 
+# Secrets & local auth state (NEVER commit these)
+.env
+.env.*
+!.env.example
+server/data/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

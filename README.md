@@ -16,15 +16,20 @@ Built to be studied, remixed, and shared — every primitive, animation engine, 
 
 ```bash
 npm install
-npm run dev
+npm run dev      # Terminal 1: frontend (http://localhost:5173/)
+npm run auth     # Terminal 2: Admin login & Gmail OTP recovery server (127.0.0.1:8787)
 ```
 
-Visit `http://localhost:5173/` for the live portfolio or `http://localhost:5173/#admin` for the Admin Studio.
+Copy `.env.example` to `.env` and fill in `ADMIN_EMAIL`, `ADMIN_INITIAL_PASSWORD`, `SESSION_SECRET`, `SMTP_USER`, and `SMTP_PASS` (Gmail App Password). Never commit `.env` or prefix secrets with `VITE_`.
+
+Visit `http://localhost:5173/` for the live portfolio or `http://localhost:5173/#/admin` for the protected Admin Studio.
 
 ## Scripts
 
 ```bash
 npm run dev      # Start Vite dev server
+npm run auth     # Start Admin Auth & Gmail OTP recovery server
+npm run start    # Preview built app locally (after npm run build)
 npm run build    # Type-check and build production bundle
 npm run lint     # Run Oxlint checks
 npm run preview  # Preview built app locally
