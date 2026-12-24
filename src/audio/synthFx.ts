@@ -51,6 +51,13 @@ export const synthFx = {
     playTone(190, 0.28, 'sine', 0.06, 560)
     playTone(320, 0.24, 'triangle', 0.03, 780)
   },
+  // Warm vinyl-drop chord played when entering the dedicated #/music Sound Room
+  musicDrop: () => {
+    playTone(130.8, 0.36, 'sine', 0.06, 261.6)
+    window.setTimeout(() => playTone(329.6, 0.28, 'triangle', 0.045), 90)
+    window.setTimeout(() => playTone(392.0, 0.32, 'sine', 0.045), 160)
+    window.setTimeout(() => playTone(493.9, 0.42, 'sine', 0.05), 240)
+  },
   collect: (combo = 1) => {
     const base = 520 + Math.min(combo, 10) * 55
     playTone(base, 0.12, 'sine', 0.06, base * 1.45)

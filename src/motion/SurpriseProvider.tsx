@@ -23,7 +23,7 @@ import {
   type SurpriseShape,
   type ThemeTransitionId,
 } from '@/motion/surpriseEngine'
-import { SvgTransitionStage, type SvgTransitionHandle } from '@/components/ui/SvgTransitionStage'
+import { SvgTransitionStage, type SvgTransitionHandle, type SvgTransitionKind } from '@/components/ui/SvgTransitionStage'
 import { synthFx } from '@/audio/synthFx'
 import { usePortfolio } from '@/store/portfolioStore'
 import type { ThemeId } from '@/types/portfolio'
@@ -51,7 +51,13 @@ export interface SurpriseContextValue {
   triggerShockwave: (nx?: number, ny?: number) => void
   switchThemeAnimated: (nextTheme: ThemeId, origin?: { x: number; y: number }) => void
   cycleThemeAnimated: (origin?: { x: number; y: number }) => void
-  triggerPageCurtain: (label: string, applyRoute: () => void, accentColor?: string, origin?: { x: number; y: number }) => void
+  triggerPageCurtain: (
+    label: string,
+    applyRoute: () => void,
+    accentColor?: string,
+    origin?: { x: number; y: number },
+    forcedKind?: SvgTransitionKind,
+  ) => void
   notify: (message: string, detail?: string) => void
 }
 
@@ -439,7 +445,13 @@ export function SurpriseProvider({ children }: { children: ReactNode }) {
   )
 
   const triggerPageCurtain = useCallback(
-    (label: string, applyRoute: () => void, accentColor?: string, origin?: { x: number; y: number }) => {
+    (
+      label: string,
+      applyRoute: () => void,
+      accentColor?: string,
+      origin?: { x: number; y: number },
+      forcedKind?: SvgTransitionKind,
+    ) => {
       const current = motionRef.current
       if (!current.surpriseEnabled || prefersReducedMotion()) {
         applyRoute()
@@ -448,11 +460,11 @@ export function SurpriseProvider({ children }: { children: ReactNode }) {
       const transition = pickNonRepeating('page-curtain', THEME_TRANSITIONS)
       const point = origin ?? { x: window.innerWidth * 0.5, y: window.innerHeight * 0.5 }
       if (svgTransRef.current) {
-        svgTransRef.current.play(label, applyRoute, accentColor, point)
+        svgTransRef.current.play(label, applyRoute, accentColor, point, forcedKind)
       } else {
         runProViewTransition(transition, point, applyRoute)
       }
-      const tLabel = THEME_TRANSITION_LABELS[transition]
+      const tLabel = forcedKind === 'vinyl-soundwave' ? 'Vinyl Soundwave' : THEME_TRANSITION_LABELS[transition]
       setLastSurprise(`${label} · ${tLabel}`)
       setSurpriseCount((c) => c + 1)
       setDiscoveredEffects((prev) => (prev.includes(tLabel) ? prev : [...prev, tLabel]))

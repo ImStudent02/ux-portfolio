@@ -3,7 +3,12 @@ import { gsap } from 'gsap'
 import { synthFx } from '@/audio/synthFx'
 import { pickNonRepeating, prefersReducedMotion } from '@/motion/surpriseEngine'
 
-export type SvgTransitionKind = 'hex-honeycomb' | 'origami-prism' | 'cyber-compass' | 'blade-aperture'
+export type SvgTransitionKind =
+  | 'hex-honeycomb'
+  | 'origami-prism'
+  | 'cyber-compass'
+  | 'blade-aperture'
+  | 'vinyl-soundwave'
 
 export interface SvgTransitionHandle {
   play: (
@@ -11,10 +16,25 @@ export interface SvgTransitionHandle {
     onMidpoint: () => void,
     accentColor?: string,
     origin?: { x: number; y: number },
+    forcedKind?: SvgTransitionKind,
   ) => SvgTransitionKind
 }
 
+// Random pool for general navigation (vinyl-soundwave is reserved exclusively for #/music)
 const SVG_KINDS: SvgTransitionKind[] = ['hex-honeycomb', 'origami-prism', 'cyber-compass', 'blade-aperture']
+const ALL_SVG_KINDS: SvgTransitionKind[] = [...SVG_KINDS, 'vinyl-soundwave']
+
+// Symmetric 16-bar soundwave spectrum for the dedicated Music page warp
+const SOUND_BARS = Array.from({ length: 16 }, (_, i) => {
+  const distFromCenter = Math.abs(i - 7.5)
+  const height = Math.round(290 - distFromCenter * 26)
+  return {
+    i,
+    x: 420 + i * 38,
+    y: 450 - height / 2,
+    height,
+  }
+})
 
 function hexPoints(cx: number, cy: number, r: number): string {
   return Array.from({ length: 6 }, (_, i) => {
@@ -67,8 +87,8 @@ export const SvgTransitionStage = forwardRef<SvgTransitionHandle>(function SvgTr
   const busyRef = useRef(false)
 
   useImperativeHandle(ref, () => ({
-    play(label, onMidpoint, accentColor, origin) {
-      const nextKind = pickNonRepeating('svg-trans-v5', SVG_KINDS)
+    play(label, onMidpoint, accentColor, origin, forcedKind) {
+      const nextKind = forcedKind ?? pickNonRepeating('svg-trans-v5', SVG_KINDS)
       const root = rootRef.current
       if (!root || prefersReducedMotion()) {
         onMidpoint()
@@ -88,13 +108,17 @@ export const SvgTransitionStage = forwardRef<SvgTransitionHandle>(function SvgTr
 
       root.style.setProperty('--tx-accent', accent)
       root.style.display = 'flex'
-      synthFx.warp()
+      if (nextKind === 'vinyl-soundwave') {
+        synthFx.musicDrop()
+      } else {
+        synthFx.warp()
+      }
 
       if (labelRef.current) {
         labelRef.current.textContent = `// ${label.toUpperCase()}`
       }
 
-      SVG_KINDS.forEach((k) => {
+      ALL_SVG_KINDS.forEach((k) => {
         const layer = root.querySelector<HTMLElement>(`[data-tx-layer="${k}"]`)
         if (layer) layer.style.display = k === nextKind ? 'block' : 'none'
       })
@@ -167,6 +191,37 @@ export const SvgTransitionStage = forwardRef<SvgTransitionHandle>(function SvgTr
           0.34,
         )
         tl.to(bg, { opacity: 0, duration: 0.26, ease: 'power2.inOut' }, 0.38)
+      } else if (nextKind === 'vinyl-soundwave' && activeLayer) {
+        // Dedicated Music redirect choreography: spinning vinyl disc + equalizer wave burst + play emblem
+        const bg = activeLayer.querySelector<SVGRectElement>('[data-bg]')
+        const disc = activeLayer.querySelector<SVGGElement>('[data-vinyl-disc]')
+        const bars = activeLayer.querySelector<SVGGElement>('[data-sound-bars]')
+        const core = activeLayer.querySelector<SVGGElement>('[data-vinyl-core]')
+
+        tl.fromTo(bg, { opacity: 0 }, { opacity: 0.96, duration: 0.2, ease: 'power2.out' }, 0)
+        tl.fromTo(
+          disc,
+          { scale: 0.22, rotation: -120, opacity: 0, transformOrigin: '720px 450px' },
+          { scale: 1, rotation: 0, opacity: 1, duration: 0.34, ease: 'power3.out' },
+          0,
+        )
+        tl.fromTo(
+          bars,
+          { scaleY: 0.08, scaleX: 0.75, opacity: 0, transformOrigin: '720px 450px' },
+          { scaleY: 1, scaleX: 1, opacity: 0.9, duration: 0.3, ease: 'back.out(1.6)' },
+          0.06,
+        )
+        tl.fromTo(
+          core,
+          { scale: 0.3, opacity: 0, transformOrigin: '720px 450px' },
+          { scale: 1, opacity: 1, duration: 0.26, ease: 'back.out(1.8)' },
+          0.1,
+        )
+        tl.add(onMidpoint, 0.34)
+        tl.to(bars, { scaleY: 0.05, scaleX: 1.35, opacity: 0, duration: 0.26, ease: 'power2.in' }, 0.38)
+        tl.to(disc, { scale: 1.55, rotation: 90, opacity: 0, duration: 0.32, ease: 'power2.in' }, 0.38)
+        tl.to(core, { scale: 1.8, opacity: 0, duration: 0.26, ease: 'power2.in' }, 0.4)
+        tl.to(bg, { opacity: 0, duration: 0.26, ease: 'power2.inOut' }, 0.42)
       } else if (activeLayer) {
         const bg = activeLayer.querySelector<SVGRectElement>('[data-bg]')
         const offset = activeLayer.querySelector<SVGGElement>('[data-iris-offset]')
@@ -319,6 +374,43 @@ export const SvgTransitionStage = forwardRef<SvgTransitionHandle>(function SvgTr
             </g>
           </g>
         </g>
+        {/* 5. Exclusive Vinyl & Soundwave Warp (reserved for #/music redirects) */}
+        <g data-tx-layer="vinyl-soundwave" style={{ display: 'none' }}>
+          <rect data-bg x="0" y="0" width="1440" height="900" fill="url(#tx-bg-radial)" />
+          {/* Symmetric equalizer pulse bars behind vinyl */}
+          <g data-anim data-sound-bars style={{ willChange: 'transform, opacity' }}>
+            {SOUND_BARS.map((bar) => (
+              <rect
+                key={bar.i}
+                x={bar.x}
+                y={bar.y}
+                width="18"
+                height={bar.height}
+                rx="9"
+                fill={bar.i % 2 === 0 ? 'var(--tx-accent, var(--brand))' : 'var(--brand-2)'}
+                fillOpacity={bar.i % 2 === 0 ? '0.45' : '0.32'}
+              />
+            ))}
+          </g>
+          {/* Spinning vinyl grooves + specular wedge */}
+          <g data-anim data-vinyl-disc style={{ willChange: 'transform, opacity' }}>
+            <circle cx="720" cy="450" r="290" fill="var(--background)" fillOpacity="0.92" stroke="var(--tx-accent, var(--brand))" strokeWidth="2.8" />
+            <circle cx="720" cy="450" r="252" fill="none" stroke="var(--brand-2)" strokeOpacity="0.38" strokeWidth="1.6" />
+            <circle cx="720" cy="450" r="214" fill="none" stroke="#ffffff" strokeOpacity="0.22" strokeWidth="1.2" strokeDasharray="36 14" />
+            <circle cx="720" cy="450" r="176" fill="none" stroke="var(--tx-accent, var(--brand))" strokeOpacity="0.55" strokeWidth="1.8" />
+            <circle cx="720" cy="450" r="138" fill="none" stroke="#ffffff" strokeOpacity="0.18" strokeWidth="1.2" />
+            {/* Glossy light reflection arcs */}
+            <path d="M 720 175 A 275 275 0 0 1 970 330 L 875 375 A 170 170 0 0 0 720 280 Z" fill="#ffffff" fillOpacity="0.09" />
+            <path d="M 720 725 A 275 275 0 0 1 470 570 L 565 525 A 170 170 0 0 0 720 620 Z" fill="var(--tx-accent, var(--brand))" fillOpacity="0.14" />
+          </g>
+          {/* Center vinyl spindle & play triangle */}
+          <g data-anim data-vinyl-core style={{ willChange: 'transform, opacity' }}>
+            <circle cx="720" cy="450" r="84" fill="var(--tx-accent, var(--brand))" fillOpacity="0.92" />
+            <circle cx="720" cy="450" r="68" fill="var(--background)" fillOpacity="0.9" stroke="#ffffff" strokeOpacity="0.4" strokeWidth="1.8" />
+            <polygon points="706,422 752,450 706,478" fill="#ffffff" />
+          </g>
+        </g>
+
       </svg>
 
       {/* Fast opaque glass badge (no mid-transition backdrop-filter re-blur!) */}

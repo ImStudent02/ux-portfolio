@@ -14,6 +14,7 @@ const NAV_ITEMS: { name: RouteName; label: string; hint: string }[] = [
   { name: 'home', label: 'Home', hint: 'Welcome stage' },
   { name: 'work', label: 'Work', hint: 'Case studies' },
   { name: 'lab', label: 'Surprise Lab', hint: 'Interactive arcade' },
+  { name: 'music', label: 'Music', hint: 'My Music room' },
   { name: 'about', label: 'About', hint: 'Story & skills' },
   { name: 'contact', label: 'Contact', hint: 'Say hello' },
 ]

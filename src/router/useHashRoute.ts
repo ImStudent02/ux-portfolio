@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 
-export type RouteName = 'home' | 'work' | 'case-study' | 'lab' | 'about' | 'contact' | 'admin'
+export type RouteName = 'home' | 'work' | 'case-study' | 'lab' | 'music' | 'about' | 'contact' | 'admin'
 
 export interface ParsedRoute {
   name: RouteName
@@ -20,6 +20,7 @@ export function parseHash(hash: string): ParsedRoute {
     return id ? { name: 'case-study', projectId: id, raw: clean } : { name: 'work', raw: 'work' }
   }
   if (clean === 'lab' || clean === 'playground') return { name: 'lab', raw: 'lab' }
+  if (clean === 'music' || clean === 'sound') return { name: 'music', raw: 'music' }
   if (clean === 'about' || clean === 'skills' || clean === 'experience') return { name: 'about', raw: 'about' }
   if (clean === 'contact') return { name: 'contact', raw: 'contact' }
   return { name: 'home', raw: '' }
@@ -35,6 +36,8 @@ export function routeToHash(route: { name: RouteName; projectId?: string }): str
       return `#/work/${encodeURIComponent(route.projectId ?? '')}`
     case 'lab':
       return '#/lab'
+    case 'music':
+      return '#/music'
     case 'about':
       return '#/about'
     case 'contact':

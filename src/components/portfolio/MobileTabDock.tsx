@@ -1,4 +1,4 @@
-import { Compass, FolderKanban, Home, Mail, Sparkles } from 'lucide-react'
+import { Compass, FolderKanban, Home, Mail, Music2, Sparkles } from 'lucide-react'
 import type { RouteName } from '@/router/useHashRoute'
 import { cn } from '@/lib/utils'
 
@@ -11,6 +11,7 @@ const MOBILE_TABS: { name: RouteName; label: string; icon: typeof Home }[] = [
   { name: 'home', label: 'Home', icon: Home },
   { name: 'work', label: 'Work', icon: FolderKanban },
   { name: 'lab', label: 'Lab', icon: Sparkles },
+  { name: 'music', label: 'Music', icon: Music2 },
   { name: 'about', label: 'About', icon: Compass },
   { name: 'contact', label: 'Hi', icon: Mail },
 ]
@@ -26,7 +27,7 @@ export function MobileTabDock({ activeRoute, onNavigate }: MobileTabDockProps) {
       aria-label="Mobile bottom navigation"
       className="pointer-events-none fixed inset-x-0 bottom-0 z-50 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden"
     >
-      <div className="glass-surface liquid-rim pointer-events-auto mx-auto grid max-w-md grid-cols-5 gap-1 rounded-3xl p-1.5 shadow-2xl">
+      <div className="glass-surface liquid-rim pointer-events-auto mx-auto grid max-w-md grid-cols-6 gap-1 rounded-3xl p-1.5 shadow-2xl">
         {MOBILE_TABS.map((tab) => {
           const Icon = tab.icon
           const active = isSelected(tab.name)
