@@ -261,8 +261,8 @@ export function ExperienceSection() {
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">{item.highlight}</p>
 
                 <div className="mt-4 flex flex-wrap gap-1.5">
-                  {item.tags.map((tag) => (
-                    <span key={tag} className="rounded-full bg-secondary px-2.5 py-1 text-[11px] font-medium text-secondary-foreground">
+                  {item.tags.map((tag, tagIdx) => (
+                    <span key={`${tag}-${tagIdx}`} className="rounded-full bg-secondary px-2.5 py-1 text-[11px] font-medium text-secondary-foreground">
                       {tag}
                     </span>
                   ))}
