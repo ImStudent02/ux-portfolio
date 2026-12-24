@@ -1,50 +1,54 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { CaseStudyModal } from '@/components/portfolio/CaseStudyModal'
-import { HeroSection } from '@/components/portfolio/HeroSection'
 import { Navbar } from '@/components/portfolio/Navbar'
-import { PlaygroundSection } from '@/components/portfolio/PlaygroundSection'
 import {
   AboutSection,
   ContactFooter,
   ExperienceSection,
   SkillsSection,
 } from '@/components/portfolio/SkillsExperienceSection'
-import { WorkSection } from '@/components/portfolio/WorkSection'
 import { ScrollChrome } from '@/components/ui/ScrollChrome'
-import { SurpriseProvider } from '@/motion/SurpriseProvider'
+import { SurpriseProvider, useSurprise } from '@/motion/SurpriseProvider'
 import { prefersReducedMotion, pickNonRepeating, VIEW_TRANSITIONS } from '@/motion/surpriseEngine'
+import { HomePage } from '@/pages/HomePage'
+import { WorkPage } from '@/pages/WorkPage'
+import { ContactPage } from '@/pages/ContactPage'
+import { useHashRoute, type RouteName } from '@/router/useHashRoute'
 import { PortfolioProvider, usePortfolio } from '@/store/portfolioStore'
-import type { ProjectItem, SectionId } from '@/types/portfolio'
-
-// Code-split the Admin Studio so public visitors never download editor code
-const AdminStudio = lazy(() =>
-  import('@/components/admin/AdminStudio').then((m) => ({ default: m.AdminStudio })),
-)
+import type { ProjectItem } from '@/types/portfolio'
 
 gsap.registerPlugin(ScrollTrigger)
 
-// Inner app router: switches cleanly between the Live Portfolio and Admin Studio (#admin)
-// with randomized smooth transitions and dynamic section ordering.
+// Code-split heavier pages so initial landing loads fast
+const AdminStudio = lazy(() =>
+  import('@/components/admin/AdminStudio').then((m) => ({ default: m.AdminStudio })),
+)
+const CaseStudyPage = lazy(() =>
+  import('@/pages/CaseStudyPage').then((m) => ({ default: m.CaseStudyPage })),
+)
+const SurpriseLabPage = lazy(() =>
+  import('@/pages/SurpriseLabPage').then((m) => ({ default: m.SurpriseLabPage })),
+)
+
+const ROUTE_LABELS: Record<RouteName, string> = {
+  home: 'Home',
+  work: 'Exhibition Hall',
+  'case-study': 'Case Study',
+  lab: 'Surprise Lab',
+  about: 'About & Craft',
+  contact: 'Contact',
+  admin: 'Admin Studio',
+}
+
+// Multi-page shell with randomized curtain wipes & GSAP entrances per route
 function PortfolioShell() {
   const { data } = usePortfolio()
-  const [view, setView] = useState<'site' | 'admin'>(() =>
-    typeof window !== 'undefined' && window.location.hash === '#admin' ? 'admin' : 'site',
-  )
-  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null)
+  const { triggerPageCurtain } = useSurprise()
+  const { route, navigate } = useHashRoute()
   const stageRef = useRef<HTMLDivElement>(null)
 
-  // Keep hash URL synced so users can bookmark or share #admin directly
-  useEffect(() => {
-    const onHash = () => {
-      setView(window.location.hash === '#admin' ? 'admin' : 'site')
-    }
-    window.addEventListener('hashchange', onHash)
-    return () => window.removeEventListener('hashchange', onHash)
-  }, [])
-
-  // Animate view transitions between Live Site and Admin Studio
+  // Animate each page arrival with a non-repeating GSAP entrance
   useEffect(() => {
     const el = stageRef.current
     if (!el || prefersReducedMotion()) return
@@ -68,79 +72,98 @@ function PortfolioShell() {
       clearProps: 'transform',
       onComplete: () => ScrollTrigger.refresh(),
     })
-  }, [view])
+  }, [route.raw])
 
-  // Refresh ScrollTrigger positions whenever section layout changes from Admin Studio
-  useEffect(() => {
-    if (view !== 'site') return
-    const id = window.setTimeout(() => ScrollTrigger.refresh(), 120)
-    return () => window.clearTimeout(id)
-  }, [data.sections, view])
+  // Navigate with a cinematic randomized dual-gradient wipe
+  const goTo = useCallback(
+    (next: { name: RouteName; projectId?: string }, origin?: { x: number; y: number }, accent?: string) => {
+      if (next.name === route.name && next.projectId === route.projectId) return
+      triggerPageCurtain(ROUTE_LABELS[next.name], () => navigate(next), accent, origin)
+    },
+    [navigate, route.name, route.projectId, triggerPageCurtain],
+  )
 
-  const openAdmin = useCallback(() => {
-    setSelectedProject(null)
-    window.location.hash = 'admin'
-    setView('admin')
-    window.scrollTo({ top: 0, behavior: 'auto' })
-  }, [])
+  const openProject = useCallback(
+    (project: ProjectItem, origin?: { x: number; y: number }) => {
+      goTo({ name: 'case-study', projectId: project.id }, origin, project.accentFrom)
+    },
+    [goTo],
+  )
 
-  const closeAdmin = useCallback(() => {
-    window.history.pushState('', document.title, window.location.pathname + window.location.search)
-    setView('site')
-    window.scrollTo({ top: 0, behavior: 'auto' })
-  }, [])
+  const activeProject =
+    route.name === 'case-study'
+      ? data.projects.find((p) => p.id === route.projectId) ?? data.projects[0] ?? null
+      : null
 
-  const renderSection = (id: SectionId) => {
-    switch (id) {
-      case 'hero':
-        return <HeroSection key={id} onOpenAdmin={openAdmin} />
-      case 'work':
-        return <WorkSection key={id} onSelectProject={setSelectedProject} onOpenAdmin={openAdmin} />
-      case 'playground':
-        return <PlaygroundSection key={id} />
-      case 'skills':
-        return <SkillsSection key={id} />
-      case 'experience':
-        return <ExperienceSection key={id} />
-      case 'about':
-        return <AboutSection key={id} />
-      case 'contact':
-        return <ContactFooter key={id} onOpenAdmin={openAdmin} />
-    }
-  }
+  const PageFallback = (
+    <div className="flex min-h-[60vh] items-center justify-center pt-24 text-sm text-muted-foreground">
+      Loading room…
+    </div>
+  )
 
   return (
-    <div ref={stageRef} className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-background text-foreground">
       {/* Keyboard skip link for WCAG 2.2 compliance */}
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
 
-      {view === 'admin' ? (
-        <main id="main-content">
-          <Suspense
-            fallback={
-              <div className="flex min-h-screen items-center justify-center text-sm text-muted-foreground">
-                Loading Admin Studio…
-              </div>
-            }
-          >
-            <AdminStudio onClose={closeAdmin} />
+      {route.name === 'admin' ? (
+        <main id="main-content" ref={stageRef}>
+          <Suspense fallback={PageFallback}>
+            <AdminStudio onClose={() => goTo({ name: 'home' })} />
           </Suspense>
         </main>
       ) : (
         <>
           <ScrollChrome />
-          <Navbar onOpenAdmin={openAdmin} />
-          <main id="main-content">
-            {data.sections.filter((s) => s.visible).map((s) => renderSection(s.id))}
+          <Navbar activeRoute={route.name} onNavigate={(r, o) => goTo(r, o)} />
+
+          <main id="main-content" ref={stageRef}>
+            {route.name === 'home' && (
+              <>
+                <HomePage onNavigate={(r, o) => goTo(r, o)} onOpenProject={openProject} />
+                <ContactFooter onOpenAdmin={() => goTo({ name: 'admin' })} />
+              </>
+            )}
+
+            {route.name === 'work' && (
+              <>
+                <WorkPage onOpenProject={openProject} onOpenAdmin={() => goTo({ name: 'admin' })} />
+                <ContactFooter onOpenAdmin={() => goTo({ name: 'admin' })} />
+              </>
+            )}
+
+            {route.name === 'case-study' && activeProject && (
+              <Suspense fallback={PageFallback}>
+                <CaseStudyPage
+                  project={activeProject}
+                  projects={data.projects}
+                  onBack={(o) => goTo({ name: 'work' }, o)}
+                  onOpenProject={openProject}
+                />
+                <ContactFooter onOpenAdmin={() => goTo({ name: 'admin' })} />
+              </Suspense>
+            )}
+
+            {route.name === 'lab' && (
+              <Suspense fallback={PageFallback}>
+                <SurpriseLabPage />
+                <ContactFooter onOpenAdmin={() => goTo({ name: 'admin' })} />
+              </Suspense>
+            )}
+
+            {route.name === 'about' && (
+              <div className="pt-16 sm:pt-20">
+                <AboutSection />
+                <SkillsSection />
+                <ExperienceSection />
+                <ContactFooter onOpenAdmin={() => goTo({ name: 'admin' })} />
+              </div>
+            )}
+
+            {route.name === 'contact' && <ContactPage onOpenAdmin={() => goTo({ name: 'admin' })} />}
           </main>
-          <CaseStudyModal
-            project={selectedProject}
-            projects={data.projects}
-            onClose={() => setSelectedProject(null)}
-            onSelect={setSelectedProject}
-          />
         </>
       )}
     </div>

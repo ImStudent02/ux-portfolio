@@ -16,6 +16,7 @@ export function ScrollChrome() {
   const barRef = useRef<HTMLDivElement>(null)
   const [activeId, setActiveId] = useState<string>('hero')
   const [progressPct, setProgressPct] = useState(0)
+  const [presentSections, setPresentSections] = useState<typeof data.sections>([])
 
   const visibleSections = data.sections.filter((s) => s.visible)
 
@@ -35,10 +36,12 @@ export function ScrollChrome() {
     return () => st.kill()
   }, [])
 
-  // Track which section is currently centered in the viewport
+  // Track which sections exist on the active route and highlight the one in view
   useEffect(() => {
     const triggers: ScrollTrigger[] = []
-    visibleSections.forEach((sec) => {
+    const found = visibleSections.filter((sec) => Boolean(document.getElementById(sec.id)))
+    setPresentSections(found)
+    found.forEach((sec) => {
       const el = document.getElementById(sec.id)
       if (!el) return
       triggers.push(
@@ -79,43 +82,45 @@ export function ScrollChrome() {
         />
       </div>
 
-      {/* Floating desktop chapter rail */}
-      <aside
-        aria-label="Section chapters"
-        className="pointer-events-none fixed top-1/2 right-4 z-40 hidden -translate-y-1/2 flex-col items-end gap-2 xl:flex"
-      >
-        <div className="glass-surface pointer-events-auto flex flex-col items-center gap-2.5 rounded-full px-2 py-3.5">
-          {visibleSections.map((sec, i) => {
-            const active = activeId === sec.id
-            return (
-              <button
-                key={sec.id}
-                type="button"
-                onClick={() => jumpTo(sec.id)}
-                aria-label={`Jump to ${sec.label}`}
-                aria-current={active ? 'true' : undefined}
-                title={`0${i} · ${sec.label}`}
-                className="group relative flex h-5 w-5 cursor-pointer items-center justify-center rounded-full"
-              >
-                <span
-                  className={cn(
-                    'block rounded-full transition-all duration-300',
-                    active ? 'h-3 w-3 shadow-[0_0_10px_var(--brand)]' : 'h-1.5 w-1.5 bg-muted-foreground/50 group-hover:h-2.5 group-hover:w-2.5 group-hover:bg-foreground',
-                  )}
-                  style={{ background: active ? 'var(--brand)' : undefined }}
-                />
-                {/* Tooltip on hover */}
-                <span className="pointer-events-none absolute right-8 whitespace-nowrap rounded-full border border-border bg-card px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-wider text-foreground opacity-0 shadow-md transition-opacity group-hover:opacity-100">
-                  0{i} · {sec.label}
-                </span>
-              </button>
-            )
-          })}
-          <span className="mt-1 border-t border-border pt-2 font-mono text-[9px] text-muted-foreground">
-            {progressPct}%
-          </span>
-        </div>
-      </aside>
+      {/* Floating desktop chapter rail (shown when the page has 2+ landmark sections) */}
+      {presentSections.length >= 2 && (
+        <aside
+          aria-label="Section chapters"
+          className="pointer-events-none fixed top-1/2 right-4 z-40 hidden -translate-y-1/2 flex-col items-end gap-2 xl:flex"
+        >
+          <div className="glass-surface pointer-events-auto flex flex-col items-center gap-2.5 rounded-full px-2 py-3.5">
+            {presentSections.map((sec, i) => {
+              const active = activeId === sec.id
+              return (
+                <button
+                  key={sec.id}
+                  type="button"
+                  onClick={() => jumpTo(sec.id)}
+                  aria-label={`Jump to ${sec.label}`}
+                  aria-current={active ? 'true' : undefined}
+                  title={`0${i} · ${sec.label}`}
+                  className="group relative flex h-5 w-5 cursor-pointer items-center justify-center rounded-full"
+                >
+                  <span
+                    className={cn(
+                      'block rounded-full transition-all duration-300',
+                      active ? 'h-3 w-3 shadow-[0_0_10px_var(--brand)]' : 'h-1.5 w-1.5 bg-muted-foreground/50 group-hover:h-2.5 group-hover:w-2.5 group-hover:bg-foreground',
+                    )}
+                    style={{ background: active ? 'var(--brand)' : undefined }}
+                  />
+                  {/* Tooltip on hover */}
+                  <span className="pointer-events-none absolute right-8 whitespace-nowrap rounded-full border border-border bg-card px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-wider text-foreground opacity-0 shadow-md transition-opacity group-hover:opacity-100">
+                    0{i} · {sec.label}
+                  </span>
+                </button>
+              )
+            })}
+            <span className="mt-1 border-t border-border pt-2 font-mono text-[9px] text-muted-foreground">
+              {progressPct}%
+            </span>
+          </div>
+        </aside>
+      )}
     </>
   )
 }
