@@ -202,6 +202,8 @@ export function SurpriseReveal({ children, className, delay = 0 }: SurpriseRevea
           y: 0,
           scale: 1,
           rotation: 0,
+          rotationX: 0,
+          skewX: 0,
           skewY: 0,
           duration: 0.78,
           delay,

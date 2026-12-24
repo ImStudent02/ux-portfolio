@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { Navbar } from '@/components/portfolio/Navbar'
+import { MobileTabDock } from '@/components/portfolio/MobileTabDock'
 import {
   AboutSection,
   ContactFooter,
@@ -55,19 +56,29 @@ function PortfolioShell() {
     const variant = pickNonRepeating('view', VIEW_TRANSITIONS)
     const from: gsap.TweenVars =
       variant === 'depth-scale'
-        ? { opacity: 0, scale: 0.96 }
-        : variant === 'curtain-left'
-          ? { opacity: 0, x: 36 }
-          : variant === 'curtain-up'
-            ? { opacity: 0, y: 28 }
-            : { opacity: 0, y: 18 }
+        ? { opacity: 0, scale: 0.94 }
+        : variant === 'soft-zoom-out'
+          ? { opacity: 0, scale: 1.05 }
+          : variant === 'curtain-left'
+            ? { opacity: 0, x: 42 }
+            : variant === 'curtain-right'
+              ? { opacity: 0, x: -42 }
+              : variant === 'curtain-up'
+                ? { opacity: 0, y: 34 }
+                : variant === 'tilt-settle'
+                  ? { opacity: 0, y: 26, rotation: -1.4 }
+                  : variant === 'perspective-lift'
+                    ? { opacity: 0, y: 32, rotationX: -8, transformPerspective: 900 }
+                    : { opacity: 0, y: 18 }
 
     gsap.fromTo(el, from, {
       opacity: 1,
       x: 0,
       y: 0,
       scale: 1,
-      duration: 0.45,
+      rotation: 0,
+      rotationX: 0,
+      duration: 0.48,
       ease: 'power3.out',
       clearProps: 'transform',
       onComplete: () => ScrollTrigger.refresh(),
@@ -119,7 +130,7 @@ function PortfolioShell() {
           <ScrollChrome />
           <Navbar activeRoute={route.name} onNavigate={(r, o) => goTo(r, o)} />
 
-          <main id="main-content" ref={stageRef}>
+          <main id="main-content" ref={stageRef} className="pb-24 md:pb-0">
             {route.name === 'home' && (
               <>
                 <HomePage onNavigate={(r, o) => goTo(r, o)} onOpenProject={openProject} />
@@ -164,6 +175,8 @@ function PortfolioShell() {
 
             {route.name === 'contact' && <ContactPage onOpenAdmin={() => goTo({ name: 'admin' })} />}
           </main>
+
+          <MobileTabDock activeRoute={route.name} onNavigate={(r, o) => goTo(r, o)} />
         </>
       )}
     </div>
