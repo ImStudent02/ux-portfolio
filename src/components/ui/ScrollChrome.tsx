@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
@@ -11,14 +11,23 @@ gsap.registerPlugin(ScrollTrigger, useGSAP)
 // Global scroll chrome:
 // 1. Thin glowing reading progress bar pinned to the top edge (scaleX scrubbed).
 // 2. Desktop floating chapter dots on the right showing your live section + quick jump.
-export function ScrollChrome() {
+export function ScrollChrome({ routeKey }: { routeKey: string }) {
   const { data } = usePortfolio()
   const barRef = useRef<HTMLDivElement>(null)
   const [activeId, setActiveId] = useState<string>('hero')
   const [progressPct, setProgressPct] = useState(0)
-  const [presentSections, setPresentSections] = useState<typeof data.sections>([])
+  const [presentIds, setPresentIds] = useState<string[]>([])
 
-  const visibleSections = data.sections.filter((s) => s.visible)
+  // Memoize visible sections so the array reference stays stable across renders
+  const visibleSections = useMemo(
+    () => data.sections.filter((s) => s.visible),
+    [data.sections],
+  )
+
+  const presentSections = useMemo(
+    () => visibleSections.filter((s) => presentIds.includes(s.id)),
+    [presentIds, visibleSections],
+  )
 
   // Scrub top progress ribbon + numeric % readout
   useGSAP(() => {
@@ -34,30 +43,39 @@ export function ScrollChrome() {
       },
     })
     return () => st.kill()
-  }, [])
+  }, [routeKey])
 
-  // Track which sections exist on the active route and highlight the one in view
+  // Check which sections exist on the active route without causing infinite re-renders
   useEffect(() => {
     const triggers: ScrollTrigger[] = []
-    const found = visibleSections.filter((sec) => Boolean(document.getElementById(sec.id)))
-    setPresentSections(found)
-    found.forEach((sec) => {
-      const el = document.getElementById(sec.id)
-      if (!el) return
-      triggers.push(
-        ScrollTrigger.create({
-          trigger: el,
-          start: 'top 52%',
-          end: 'bottom 48%',
-          onEnter: () => setActiveId(sec.id),
-          onEnterBack: () => setActiveId(sec.id),
-        }),
-      )
-    })
+    const foundIds: string[] = []
+
+    const scan = () => {
+      foundIds.length = 0
+      visibleSections.forEach((sec) => {
+        const el = document.getElementById(sec.id)
+        if (!el) return
+        foundIds.push(sec.id)
+        triggers.push(
+          ScrollTrigger.create({
+            trigger: el,
+            start: 'top 52%',
+            end: 'bottom 48%',
+            onEnter: () => setActiveId(sec.id),
+            onEnterBack: () => setActiveId(sec.id),
+          }),
+        )
+      })
+      const nextKey = foundIds.join(',')
+      setPresentIds((prev) => (prev.join(',') === nextKey ? prev : [...foundIds]))
+    }
+
+    const frame = window.requestAnimationFrame(scan)
     return () => {
+      window.cancelAnimationFrame(frame)
       triggers.forEach((t) => t.kill())
     }
-  }, [visibleSections])
+  }, [routeKey, visibleSections])
 
   const jumpTo = (id: string) => {
     const el = document.getElementById(id)
@@ -104,11 +122,12 @@ export function ScrollChrome() {
                   <span
                     className={cn(
                       'block rounded-full transition-all duration-300',
-                      active ? 'h-3 w-3 shadow-[0_0_10px_var(--brand)]' : 'h-1.5 w-1.5 bg-muted-foreground/50 group-hover:h-2.5 group-hover:w-2.5 group-hover:bg-foreground',
+                      active
+                        ? 'h-3 w-3 shadow-[0_0_10px_var(--brand)]'
+                        : 'h-1.5 w-1.5 bg-muted-foreground/50 group-hover:h-2.5 group-hover:w-2.5 group-hover:bg-foreground',
                     )}
                     style={{ background: active ? 'var(--brand)' : undefined }}
                   />
-                  {/* Tooltip on hover */}
                   <span className="pointer-events-none absolute right-8 whitespace-nowrap rounded-full border border-border bg-card px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-wider text-foreground opacity-0 shadow-md transition-opacity group-hover:opacity-100">
                     0{i} · {sec.label}
                   </span>

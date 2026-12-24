@@ -17,6 +17,7 @@ import { SurpriseProvider, useSurprise } from '@/motion/SurpriseProvider'
 import { prefersReducedMotion, pickNonRepeating, VIEW_TRANSITIONS } from '@/motion/surpriseEngine'
 import { HomePage } from '@/pages/HomePage'
 import { WorkPage } from '@/pages/WorkPage'
+import { CaseStudyPage } from '@/pages/CaseStudyPage'
 import { ContactPage } from '@/pages/ContactPage'
 import { useHashRoute, type RouteName } from '@/router/useHashRoute'
 import { PortfolioProvider, usePortfolio } from '@/store/portfolioStore'
@@ -27,9 +28,6 @@ gsap.registerPlugin(ScrollTrigger)
 // Code-split heavier pages so initial landing loads fast
 const AdminStudio = lazy(() =>
   import('@/components/admin/AdminStudio').then((m) => ({ default: m.AdminStudio })),
-)
-const CaseStudyPage = lazy(() =>
-  import('@/pages/CaseStudyPage').then((m) => ({ default: m.CaseStudyPage })),
 )
 const SurpriseLabPage = lazy(() =>
   import('@/pages/SurpriseLabPage').then((m) => ({ default: m.SurpriseLabPage })),
@@ -126,7 +124,7 @@ function PortfolioShell() {
         </main>
       ) : (
         <>
-          <ScrollChrome />
+          <ScrollChrome routeKey={route.raw} />
           <Navbar activeRoute={route.name} onNavigate={(r, o) => goTo(r, o)} />
 
           <main id="main-content" ref={stageRef} className="relative z-10 pb-24 md:pb-0">
@@ -145,7 +143,7 @@ function PortfolioShell() {
             )}
 
             {route.name === 'case-study' && activeProject && (
-              <Suspense fallback={PageFallback}>
+              <>
                 <CaseStudyPage
                   project={activeProject}
                   projects={data.projects}
@@ -153,7 +151,7 @@ function PortfolioShell() {
                   onOpenProject={openProject}
                 />
                 <ContactFooter onOpenAdmin={() => goTo({ name: 'admin' })} />
-              </Suspense>
+              </>
             )}
 
             {route.name === 'lab' && (
