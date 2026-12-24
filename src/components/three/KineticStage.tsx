@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import { getThemeMeta } from '@/data/themes'
 import { useSurprise } from '@/motion/SurpriseProvider'
@@ -17,7 +17,6 @@ interface KineticStageProps {
 export function KineticStage({ themeId, enabled, className = '' }: KineticStageProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const { shockwaveSignal } = useSurprise()
-  const [webglFailed, setWebglFailed] = useState(false)
 
   const targetColorsRef = useRef({
     primary: new THREE.Color(getThemeMeta(themeId).threePrimary),
@@ -56,7 +55,7 @@ export function KineticStage({ themeId, enabled, className = '' }: KineticStageP
         powerPreference: 'high-performance',
       })
     } catch {
-      setWebglFailed(true)
+      // Gracefully fall back to the CSS radial glow if WebGL is unavailable
       return
     }
 
@@ -265,7 +264,7 @@ export function KineticStage({ themeId, enabled, className = '' }: KineticStageP
     }
   }, [enabled])
 
-  if (!enabled || webglFailed) return null
+  if (!enabled) return null
 
   return (
     <div

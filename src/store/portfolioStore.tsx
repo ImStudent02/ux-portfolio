@@ -278,13 +278,15 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
         if (!parsed || typeof parsed !== 'object' || !parsed.profile || !Array.isArray(parsed.projects)) {
           return { ok: false, error: 'JSON must include a valid "profile" object and "projects" array.' }
         }
+        const safeProjects = parsed.projects
+        const safeProfile = parsed.profile
         commit(() => ({
           ...DEFAULT_PORTFOLIO,
           ...parsed,
-          profile: { ...DEFAULT_PORTFOLIO.profile, ...parsed.profile },
+          profile: { ...DEFAULT_PORTFOLIO.profile, ...safeProfile },
           motion: { ...DEFAULT_PORTFOLIO.motion, ...parsed.motion },
           sections: parsed.sections?.length ? parsed.sections : DEFAULT_PORTFOLIO.sections,
-          projects: parsed.projects,
+          projects: safeProjects,
           playground: parsed.playground ?? DEFAULT_PORTFOLIO.playground,
           skills: parsed.skills ?? DEFAULT_PORTFOLIO.skills,
           experience: parsed.experience ?? DEFAULT_PORTFOLIO.experience,
