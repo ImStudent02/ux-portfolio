@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowDown, ArrowUp, Copy, Plus, Star, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, Copy, Plus, Star, Trash2, X } from 'lucide-react'
 import { useSurprise } from '@/motion/SurpriseProvider'
 import { usePortfolio } from '@/store/portfolioStore'
 import type { ExperienceItem, ProjectItem, SkillItem } from '@/types/portfolio'
@@ -30,6 +30,107 @@ export function FieldInput({
         className="w-full rounded-xl border border-input bg-background/80 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 transition-colors focus:border-[var(--brand)] focus:outline-none"
       />
     </label>
+  )
+}
+
+// Parse comma-separated tag text into a clean, duplicate-free string array
+function parseTags(raw: string): string[] {
+  const seen = new Set<string>()
+  const out: string[] = []
+  for (const part of raw.split(',')) {
+    const clean = part.trim()
+    if (!clean || seen.has(clean.toLowerCase())) continue
+    seen.add(clean.toLowerCase())
+    out.push(clean)
+  }
+  return out
+}
+
+// Reusable comma-separated tag input with live removable chips.
+// Keeps a raw draft while focused so typing commas, spaces, and multi-word tags never gets eaten.
+export function FieldTagsInput({
+  label,
+  value,
+  onChange,
+  placeholder = 'e.g. Design Systems, React, Motion',
+}: {
+  label: string
+  value: string[]
+  onChange: (next: string[]) => void
+  placeholder?: string
+}) {
+  const [focused, setFocused] = useState(false)
+  const [draft, setDraft] = useState('')
+
+  // Show raw typing draft while focused; show normalized external value when unfocused (handles Undo/Reset/switch)
+  const displayValue = focused ? draft : value.join(', ')
+
+  const handleChange = (raw: string) => {
+    setDraft(raw)
+    onChange(parseTags(raw))
+  }
+
+  const removeTag = (index: number) => {
+    const next = value.filter((_, i) => i !== index)
+    onChange(next)
+    setDraft(next.join(', '))
+  }
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      const trimmed = draft.trim()
+      if (!trimmed || trimmed.endsWith(',')) return
+      const next = `${trimmed}, `
+      setDraft(next)
+      onChange(parseTags(next))
+    }
+  }
+
+  return (
+    <div className="space-y-2">
+      <label className="block space-y-1.5">
+        <span className="text-xs font-medium text-muted-foreground">{label}</span>
+        <input
+          type="text"
+          value={displayValue}
+          onFocus={() => {
+            setDraft(value.join(', '))
+            setFocused(true)
+          }}
+          onBlur={() => {
+            setFocused(false)
+            onChange(parseTags(draft))
+          }}
+          onChange={(e) => handleChange(e.target.value)}
+          onKeyDown={handleKeyDown}
+          placeholder={placeholder}
+          className="w-full rounded-xl border border-input bg-background/80 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 transition-colors focus:border-[var(--brand)] focus:outline-none"
+        />
+      </label>
+
+      {value.length > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {value.map((tag, idx) => (
+            <span
+              key={`${tag}-${idx}`}
+              className="inline-flex items-center gap-1 rounded-full border border-border bg-secondary/80 px-2.5 py-1 text-[11px] font-medium text-secondary-foreground"
+            >
+              <span>{tag}</span>
+              <button
+                type="button"
+                aria-label={`Remove tag ${tag}`}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => removeTag(idx)}
+                className="cursor-pointer rounded-full p-0.5 text-muted-foreground transition-colors hover:bg-background/60 hover:text-destructive"
+              >
+                <X className="h-3 w-3" aria-hidden="true" />
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -355,17 +456,11 @@ export function ProjectsEditor() {
               <FieldInput label="Category" value={selected.category} onChange={(v) => updateSelected({ category: v })} />
               <FieldInput label="Year" value={selected.year} onChange={(v) => updateSelected({ year: v })} />
               <FieldInput label="Your Role" value={selected.role} onChange={(v) => updateSelected({ role: v })} />
-              <FieldInput
-                label="Tags (comma-separated)"
-                value={selected.tags.join(', ')}
-                onChange={(v) =>
-                  updateSelected({
-                    tags: v
-                      .split(',')
-                      .map((t) => t.trim())
-                      .filter(Boolean),
-                  })
-                }
+              <FieldTagsInput
+                key={`${selected.id}-tags`}
+                label="Tags (comma-separated or Enter)"
+                value={selected.tags}
+                onChange={(tags) => updateSelected({ tags })}
               />
               <FieldInput label="Gradient Start Hex" value={selected.accentFrom} onChange={(v) => updateSelected({ accentFrom: v })} />
               <FieldInput label="Gradient End Hex" value={selected.accentTo} onChange={(v) => updateSelected({ accentTo: v })} />
@@ -537,18 +632,11 @@ export function ExperienceEditor() {
               <FieldInput label="Location" value={item.location} onChange={(v) => upsertExperience({ ...item, location: v })} />
             </div>
             <FieldTextarea label="Highlight" value={item.highlight} onChange={(v) => upsertExperience({ ...item, highlight: v })} rows={2} />
-            <FieldInput
-              label="Tags (comma-separated)"
-              value={item.tags.join(', ')}
-              onChange={(v) =>
-                upsertExperience({
-                  ...item,
-                  tags: v
-                    .split(',')
-                    .map((t) => t.trim())
-                    .filter(Boolean),
-                })
-              }
+            <FieldTagsInput
+              key={`${item.id}-tags`}
+              label="Tags (comma-separated or Enter)"
+              value={item.tags}
+              onChange={(tags) => upsertExperience({ ...item, tags })}
             />
           </div>
         ))}
