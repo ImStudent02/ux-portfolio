@@ -1,9 +1,14 @@
+import { lazy, Suspense } from 'react'
 import { ArrowDownRight, Settings2, Shuffle, Sparkles } from 'lucide-react'
 import SplitText from '@/components/SplitText'
-import { KineticStage } from '@/components/three/KineticStage'
 import { MagneticButton, SurpriseCounterPill } from '@/components/ui/MotionPrimitives'
 import { useSurprise } from '@/motion/SurpriseProvider'
 import { usePortfolio } from '@/store/portfolioStore'
+
+// Code-split Three.js so the hero headline paints first (better LCP)
+const KineticStage = lazy(() =>
+  import('@/components/three/KineticStage').then((m) => ({ default: m.KineticStage })),
+)
 
 interface HeroSectionProps {
   onOpenAdmin: () => void
@@ -33,8 +38,10 @@ export function HeroSection({ onOpenAdmin }: HeroSectionProps) {
         style={{ background: 'var(--hero-glow)' }}
       />
 
-      {/* Interactive Three.js WebGL sculpture */}
-      <KineticStage themeId={data.motion.theme} enabled={data.motion.threeStage} />
+      {/* Interactive Three.js WebGL sculpture (lazy-loaded) */}
+      <Suspense fallback={null}>
+        <KineticStage themeId={data.motion.theme} enabled={data.motion.threeStage} />
+      </Suspense>
 
       {/* Top metadata row */}
       <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3">

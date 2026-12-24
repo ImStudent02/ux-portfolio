@@ -185,7 +185,7 @@ export function ExperienceSection() {
             <SurpriseReveal key={item.id} delay={Math.min(idx * 0.06, 0.24)} className="relative">
               <span
                 aria-hidden="true"
-                className="absolute top-7 -left-[25px] h-3.5 w-3.5 rounded-full border-2 border-background sm:-left-[37px]"
+                className="absolute top-7 -left-[26px] h-3.5 w-3.5 rounded-full border-2 border-background sm:-left-[38px]"
                 style={{ background: 'var(--brand)' }}
               />
               <GlassCard tilt={false} className="p-6 sm:p-8">
