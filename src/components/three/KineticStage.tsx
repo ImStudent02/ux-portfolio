@@ -71,90 +71,111 @@ export function KineticStage({ themeId, enabled, className = '' }: KineticStageP
 
     const scene = new THREE.Scene()
     const camera = new THREE.PerspectiveCamera(
-      46,
+      44,
       (container.clientWidth || window.innerWidth) / Math.max(container.clientHeight || window.innerHeight, 1),
       0.1,
       100,
     )
-    camera.position.set(0, 0.2, 6.2)
+    camera.position.set(0, 0.1, 7.6)
 
-    // Balanced three-point lighting for crisp glass-like highlights across light & dark themes
-    const ambient = new THREE.AmbientLight(0xffffff, 0.65)
+    // Subtle atmospheric lighting so the 3D sculpture frames text without glaring behind it
+    const ambient = new THREE.AmbientLight(0xffffff, 0.5)
     scene.add(ambient)
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 2.2)
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.45)
     keyLight.position.set(4, 5, 5)
     scene.add(keyLight)
 
-    const rimLight = new THREE.PointLight(targetColorsRef.current.secondary.clone(), 16, 20)
-    rimLight.position.set(-4, -2, 3)
+    const rimLight = new THREE.PointLight(targetColorsRef.current.secondary.clone(), 11, 22)
+    rimLight.position.set(-4.5, -2.5, 3)
     scene.add(rimLight)
 
-    const fillLight = new THREE.PointLight(targetColorsRef.current.primary.clone(), 14, 20)
-    fillLight.position.set(3.5, 2.2, 2.5)
+    const fillLight = new THREE.PointLight(targetColorsRef.current.primary.clone(), 9, 22)
+    fillLight.position.set(3.8, 2.2, 2.5)
     scene.add(fillLight)
 
     const sculpture = new THREE.Group()
+    sculpture.position.z = -1.1
     scene.add(sculpture)
 
-    // 1. Core sculpted torus knot with silky sheen
-    const knotGeo = new THREE.TorusKnotGeometry(1.18, 0.3, 140, 20, 2, 3)
+    // 1. Subtle smoked-glass core torus knot (low opacity so foreground copy stays crystal-clear)
+    const knotGeo = new THREE.TorusKnotGeometry(1.18, 0.24, 140, 20, 2, 3)
     const knotMat = new THREE.MeshPhysicalMaterial({
       color: targetColorsRef.current.primary.clone(),
       emissive: targetColorsRef.current.secondary.clone(),
-      emissiveIntensity: 0.22,
-      roughness: 0.22,
-      metalness: 0.55,
-      clearcoat: 0.85,
-      clearcoatRoughness: 0.16,
+      emissiveIntensity: 0.12,
+      roughness: 0.34,
+      metalness: 0.62,
+      clearcoat: 0.7,
+      clearcoatRoughness: 0.24,
       transparent: true,
-      opacity: 0.82,
+      opacity: 0.36,
+      depthWrite: false,
     })
     const knotMesh = new THREE.Mesh(knotGeo, knotMat)
     sculpture.add(knotMesh)
 
-    // 2. Outer architectural wireframe shell
-    const shellGeo = new THREE.IcosahedronGeometry(2.15, 1)
+    // 2. Refined architectural wireframe shell
+    const shellGeo = new THREE.IcosahedronGeometry(2.35, 1)
     const shellMat = new THREE.MeshBasicMaterial({
       color: targetColorsRef.current.secondary.clone(),
       wireframe: true,
       transparent: true,
-      opacity: 0.2,
+      opacity: 0.14,
+      depthWrite: false,
     })
     const shellMesh = new THREE.Mesh(shellGeo, shellMat)
     sculpture.add(shellMesh)
 
     // 3. Tilted orbital halo ring
-    const ringGeo = new THREE.TorusGeometry(2.7, 0.018, 12, 120)
+    const ringGeo = new THREE.TorusGeometry(2.95, 0.014, 12, 120)
     const ringMat = new THREE.MeshBasicMaterial({
-      color: targetColorsRef.current.primary.clone(),
+      color: targetColorsRef.current.secondary.clone(),
       transparent: true,
-      opacity: 0.42,
+      opacity: 0.28,
+      depthWrite: false,
     })
     const ringMesh = new THREE.Mesh(ringGeo, ringMat)
     ringMesh.rotation.set(Math.PI * 0.42, 0.28, 0)
     sculpture.add(ringMesh)
 
+    // Soft circular dot texture so particles render as glowing circles instead of squares
+    const dotCanvas = document.createElement('canvas')
+    dotCanvas.width = 64
+    dotCanvas.height = 64
+    const dotCtx = dotCanvas.getContext('2d')
+    if (dotCtx) {
+      const grad = dotCtx.createRadialGradient(32, 32, 2, 32, 32, 30)
+      grad.addColorStop(0, 'rgba(255,255,255,1)')
+      grad.addColorStop(0.45, 'rgba(255,255,255,0.55)')
+      grad.addColorStop(1, 'rgba(255,255,255,0)')
+      dotCtx.fillStyle = grad
+      dotCtx.fillRect(0, 0, 64, 64)
+    }
+    const dotTexture = new THREE.CanvasTexture(dotCanvas)
+
     // 4. Lightweight ambient particle constellation
-    const particleCount = window.innerWidth < 768 ? 110 : 220
+    const particleCount = window.innerWidth < 768 ? 90 : 180
     const positions = new Float32Array(particleCount * 3)
     for (let i = 0; i < particleCount; i++) {
-      const r = 3.2 + Math.random() * 5.2
+      const r = 3.8 + Math.random() * 5.2
       const theta = Math.random() * Math.PI * 2
       const phi = Math.acos(2 * Math.random() - 1)
       positions[i * 3] = r * Math.sin(phi) * Math.cos(theta)
       positions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta) * 0.72
-      positions[i * 3 + 2] = r * Math.cos(phi) - 1.5
+      positions[i * 3 + 2] = r * Math.cos(phi) - 1.8
     }
     const particleGeo = new THREE.BufferGeometry()
     particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3))
     const particleMat = new THREE.PointsMaterial({
       color: targetColorsRef.current.particles.clone(),
-      size: 0.048,
+      map: dotTexture,
+      size: 0.14,
       transparent: true,
-      opacity: 0.65,
+      opacity: 0.55,
       sizeAttenuation: true,
       depthWrite: false,
+      blending: THREE.NormalBlending,
     })
     const particles = new THREE.Points(particleGeo, particleMat)
     scene.add(particles)
@@ -229,9 +250,9 @@ export function KineticStage({ themeId, enabled, className = '' }: KineticStageP
       }
 
       // Subtle parallax responding to pointer & hero scroll progress
-      sculpture.position.x = p.pointerX * 0.45
-      sculpture.position.y = p.pointerY * 0.28 - p.scroll * 0.9
-      knotMat.emissiveIntensity = 0.2 + p.energy * 0.55
+      sculpture.position.x = p.pointerX * 0.4
+      sculpture.position.y = p.pointerY * 0.24 - p.scroll * 0.85
+      knotMat.emissiveIntensity = 0.1 + p.energy * 0.35
 
       renderer.render(scene, camera)
     }
@@ -257,6 +278,7 @@ export function KineticStage({ themeId, enabled, className = '' }: KineticStageP
       ringMat.dispose()
       particleGeo.dispose()
       particleMat.dispose()
+      dotTexture.dispose()
       renderer.dispose()
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement)

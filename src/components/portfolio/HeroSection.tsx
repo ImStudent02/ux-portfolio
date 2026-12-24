@@ -59,9 +59,15 @@ export function HeroSection({ onOpenAdmin }: HeroSectionProps) {
         <SurpriseCounterPill />
       </div>
 
-      {/* Main editorial centerpiece */}
+      {/* Main editorial centerpiece over a soft radial readability scrim */}
       <div className="relative z-10 mx-auto my-auto flex w-full max-w-6xl flex-col items-center py-12 text-center sm:py-16">
-        <p className="mb-5 font-mono text-xs tracking-[0.2em] uppercase text-muted-foreground sm:text-sm">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-x-6 -inset-y-8 -z-10 rounded-full"
+          style={{ background: 'var(--hero-scrim)' }}
+        />
+
+        <p className="mb-5 font-mono text-xs font-medium tracking-[0.2em] uppercase text-foreground/80 sm:text-sm">
           {data.profile.role} · {data.profile.location}
         </p>
 
@@ -98,7 +104,7 @@ export function HeroSection({ onOpenAdmin }: HeroSectionProps) {
           </button>
         </h1>
 
-        <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground sm:mt-8 sm:text-lg md:text-xl">
+        <p className="mt-6 max-w-2xl text-base leading-relaxed font-normal text-foreground/85 sm:mt-8 sm:text-lg md:text-xl">
           {data.profile.tagline}
         </p>
 
@@ -126,7 +132,7 @@ export function HeroSection({ onOpenAdmin }: HeroSectionProps) {
         <button
           type="button"
           onClick={fireBurstRain}
-          className="mt-6 inline-flex cursor-pointer items-center gap-1.5 font-mono text-[11px] tracking-wider uppercase text-muted-foreground transition-colors hover:text-foreground"
+          className="mt-6 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-background/55 px-3.5 py-1 font-mono text-[11px] font-medium tracking-wider uppercase text-foreground/80 backdrop-blur-sm transition-colors hover:text-foreground"
         >
           <Sparkles className="h-3 w-3" style={{ color: 'var(--brand)' }} aria-hidden="true" />
           <span>Click anywhere for a random surprise · {heroEffect} mode</span>
