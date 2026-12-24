@@ -67,11 +67,11 @@ export function HeroSection({ onOpenAdmin }: HeroSectionProps) {
           style={{ background: 'var(--hero-scrim)' }}
         />
 
-        <p className="mb-5 font-mono text-xs font-medium tracking-[0.2em] uppercase text-foreground/80 sm:text-sm">
+        <p className="hero-text-crisp mb-5 font-mono text-xs font-medium tracking-[0.2em] uppercase text-foreground/90 sm:text-sm">
           {data.profile.role} · {data.profile.location}
         </p>
 
-        <h1 className="display-xl max-w-5xl font-semibold text-foreground">
+        <h1 className="display-xl hero-text-crisp max-w-5xl font-semibold text-foreground">
           <button
             type="button"
             onClick={handleShuffle}
@@ -104,7 +104,7 @@ export function HeroSection({ onOpenAdmin }: HeroSectionProps) {
           </button>
         </h1>
 
-        <p className="mt-6 max-w-2xl text-base leading-relaxed font-normal text-foreground/85 sm:mt-8 sm:text-lg md:text-xl">
+        <p className="hero-text-crisp mt-6 max-w-2xl text-base leading-relaxed font-medium text-foreground/90 sm:mt-8 sm:text-lg md:text-xl">
           {data.profile.tagline}
         </p>
 

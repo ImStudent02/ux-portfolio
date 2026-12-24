@@ -305,12 +305,26 @@ export function ThemeOrbPicker({ compact = false }: { compact?: boolean }) {
   )
 }
 
-// 6. SurpriseCounterPill — live status chip that displays & fires the last surprise
+// 6. SurpriseCounterPill — live status chip that displays, bounces, & fires surprises
 export function SurpriseCounterPill({ className }: { className?: string }) {
   const { lastSurprise, surpriseCount, fireBurstRain } = useSurprise()
+  const pillRef = useRef<HTMLButtonElement>(null)
+
+  useGSAP(
+    () => {
+      if (surpriseCount === 0 || !pillRef.current || prefersReducedMotion()) return
+      gsap.fromTo(
+        pillRef.current,
+        { scale: 1.12 },
+        { scale: 1, duration: 0.42, ease: 'elastic.out(1, 0.45)', clearProps: 'transform' },
+      )
+    },
+    { scope: pillRef, dependencies: [surpriseCount] },
+  )
 
   return (
     <button
+      ref={pillRef}
       type="button"
       onClick={fireBurstRain}
       className={cn(
@@ -320,8 +334,8 @@ export function SurpriseCounterPill({ className }: { className?: string }) {
       aria-label={`Fire surprise rain. Last effect: ${lastSurprise}. Total surprises: ${surpriseCount}`}
     >
       <Sparkles className="h-3.5 w-3.5" style={{ color: 'var(--brand)' }} aria-hidden="true" />
-      <span className="max-w-32 truncate">{lastSurprise}</span>
-      <span className="rounded-full bg-secondary px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+      <span className="max-w-36 truncate">{lastSurprise}</span>
+      <span className="rounded-full bg-secondary px-1.5 py-0.5 font-mono text-[10px] text-foreground">
         {surpriseCount}
       </span>
     </button>

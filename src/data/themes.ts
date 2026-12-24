@@ -1,19 +1,20 @@
 import type { ThemeId, ThemeMeta } from '@/types/portfolio'
 
 // Curated high-contrast theme definitions (CSS tokens live in src/index.css)
+// threePrimary / threeSecondary stay luminous so the 3D sculpture & click shockwaves feel vivid.
 export const THEMES: ThemeMeta[] = [
   {
     id: 'obsidian',
     name: 'Obsidian',
     mode: 'dark',
-    description: 'Deep studio obsidian with crisp white type & ice-cyan glass.',
+    description: 'Deep studio obsidian with crisp white type & electric cyan glass.',
     bg: '#07090e',
     fg: '#f8fafc',
     brand: '#7dd3fc',
-    brand2: '#60a5fa',
-    threePrimary: '#1e3a5f',
-    threeSecondary: '#38bdf8',
-    threeParticles: '#bae6fd',
+    brand2: '#818cf8',
+    threePrimary: '#38bdf8',
+    threeSecondary: '#818cf8',
+    threeParticles: '#e0f2fe',
   },
   {
     id: 'porcelain',
@@ -24,9 +25,9 @@ export const THEMES: ThemeMeta[] = [
     fg: '#0f172a',
     brand: '#1d4ed8',
     brand2: '#0284c7',
-    threePrimary: '#93c5fd',
-    threeSecondary: '#1d4ed8',
-    threeParticles: '#3b82f6',
+    threePrimary: '#3b82f6',
+    threeSecondary: '#6366f1',
+    threeParticles: '#1d4ed8',
   },
   {
     id: 'cobalt',
@@ -37,8 +38,8 @@ export const THEMES: ThemeMeta[] = [
     fg: '#f0f6ff',
     brand: '#7dd3fc',
     brand2: '#38bdf8',
-    threePrimary: '#163e6c',
-    threeSecondary: '#38bdf8',
+    threePrimary: '#38bdf8',
+    threeSecondary: '#a78bfa',
     threeParticles: '#bae6fd',
   },
   {
@@ -50,9 +51,9 @@ export const THEMES: ThemeMeta[] = [
     fg: '#1e130f',
     brand: '#b4390e',
     brand2: '#d97706',
-    threePrimary: '#fdba74',
-    threeSecondary: '#b4390e',
-    threeParticles: '#ea580c',
+    threePrimary: '#ea580c',
+    threeSecondary: '#f59e0b',
+    threeParticles: '#9a3412',
   },
   {
     id: 'emerald',
@@ -63,9 +64,9 @@ export const THEMES: ThemeMeta[] = [
     fg: '#f2fcf7',
     brand: '#6ee7b7',
     brand2: '#34d399',
-    threePrimary: '#0f4c3d',
-    threeSecondary: '#34d399',
-    threeParticles: '#a7f3d0',
+    threePrimary: '#34d399',
+    threeSecondary: '#a3e635',
+    threeParticles: '#d1fae5',
   },
 ]
 

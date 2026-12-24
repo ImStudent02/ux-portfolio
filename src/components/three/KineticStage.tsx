@@ -37,9 +37,9 @@ export function KineticStage({ themeId, enabled, className = '' }: KineticStageP
   // Trigger a physical elastic wave impulse whenever the user clicks anywhere or hits Shockwave
   useEffect(() => {
     if (shockwaveSignal.id === 0) return
-    pulseRef.current.energy = Math.min(1.8, pulseRef.current.energy + 0.95)
-    pulseRef.current.targetX = shockwaveSignal.x * 0.65
-    pulseRef.current.targetY = shockwaveSignal.y * 0.45
+    pulseRef.current.energy = Math.min(2.2, pulseRef.current.energy + 1.25)
+    pulseRef.current.targetX = shockwaveSignal.x * 0.85
+    pulseRef.current.targetY = shockwaveSignal.y * 0.6
   }, [shockwaveSignal])
 
   useEffect(() => {
@@ -71,73 +71,84 @@ export function KineticStage({ themeId, enabled, className = '' }: KineticStageP
 
     const scene = new THREE.Scene()
     const camera = new THREE.PerspectiveCamera(
-      44,
+      45,
       (container.clientWidth || window.innerWidth) / Math.max(container.clientHeight || window.innerHeight, 1),
       0.1,
       100,
     )
-    camera.position.set(0, 0.1, 7.6)
+    camera.position.set(0, 0.1, 6.8)
 
-    // Subtle atmospheric lighting so the 3D sculpture frames text without glaring behind it
-    const ambient = new THREE.AmbientLight(0xffffff, 0.5)
+    // Luminous three-point lighting so the 3D glass sculpture & click pulses read vividly
+    const ambient = new THREE.AmbientLight(0xffffff, 0.6)
     scene.add(ambient)
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.45)
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.0)
     keyLight.position.set(4, 5, 5)
     scene.add(keyLight)
 
-    const rimLight = new THREE.PointLight(targetColorsRef.current.secondary.clone(), 11, 22)
+    const rimLight = new THREE.PointLight(targetColorsRef.current.secondary.clone(), 16, 22)
     rimLight.position.set(-4.5, -2.5, 3)
     scene.add(rimLight)
 
-    const fillLight = new THREE.PointLight(targetColorsRef.current.primary.clone(), 9, 22)
+    const fillLight = new THREE.PointLight(targetColorsRef.current.primary.clone(), 13, 22)
     fillLight.position.set(3.8, 2.2, 2.5)
     scene.add(fillLight)
 
     const sculpture = new THREE.Group()
-    sculpture.position.z = -1.1
+    sculpture.position.z = -0.6
     scene.add(sculpture)
 
-    // 1. Subtle smoked-glass core torus knot (low opacity so foreground copy stays crystal-clear)
-    const knotGeo = new THREE.TorusKnotGeometry(1.18, 0.24, 140, 20, 2, 3)
+    // 1. Translucent jewel-glass torus knot (alive & vivid yet soft enough behind text halo)
+    const knotGeo = new THREE.TorusKnotGeometry(1.18, 0.25, 140, 20, 2, 3)
     const knotMat = new THREE.MeshPhysicalMaterial({
       color: targetColorsRef.current.primary.clone(),
       emissive: targetColorsRef.current.secondary.clone(),
-      emissiveIntensity: 0.12,
-      roughness: 0.34,
-      metalness: 0.62,
-      clearcoat: 0.7,
-      clearcoatRoughness: 0.24,
+      emissiveIntensity: 0.24,
+      roughness: 0.24,
+      metalness: 0.58,
+      clearcoat: 0.9,
+      clearcoatRoughness: 0.16,
       transparent: true,
-      opacity: 0.36,
+      opacity: 0.58,
       depthWrite: false,
     })
     const knotMesh = new THREE.Mesh(knotGeo, knotMat)
     sculpture.add(knotMesh)
 
-    // 2. Refined architectural wireframe shell
+    // 2. Crisp architectural wireframe shell
     const shellGeo = new THREE.IcosahedronGeometry(2.35, 1)
     const shellMat = new THREE.MeshBasicMaterial({
       color: targetColorsRef.current.secondary.clone(),
       wireframe: true,
       transparent: true,
-      opacity: 0.14,
+      opacity: 0.22,
       depthWrite: false,
     })
     const shellMesh = new THREE.Mesh(shellGeo, shellMat)
     sculpture.add(shellMesh)
 
     // 3. Tilted orbital halo ring
-    const ringGeo = new THREE.TorusGeometry(2.95, 0.014, 12, 120)
+    const ringGeo = new THREE.TorusGeometry(2.9, 0.018, 12, 120)
     const ringMat = new THREE.MeshBasicMaterial({
-      color: targetColorsRef.current.secondary.clone(),
+      color: targetColorsRef.current.primary.clone(),
       transparent: true,
-      opacity: 0.28,
+      opacity: 0.45,
       depthWrite: false,
     })
     const ringMesh = new THREE.Mesh(ringGeo, ringMat)
     ringMesh.rotation.set(Math.PI * 0.42, 0.28, 0)
     sculpture.add(ringMesh)
+
+    // 4. Dedicated expanding 3D click shockwave ring (bursts outward on every click!)
+    const waveGeo = new THREE.TorusGeometry(1.3, 0.032, 12, 96)
+    const waveMat = new THREE.MeshBasicMaterial({
+      color: targetColorsRef.current.primary.clone(),
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+    })
+    const waveMesh = new THREE.Mesh(waveGeo, waveMat)
+    sculpture.add(waveMesh)
 
     // Soft circular dot texture so particles render as glowing circles instead of squares
     const dotCanvas = document.createElement('canvas')
@@ -222,37 +233,44 @@ export function KineticStage({ themeId, enabled, className = '' }: KineticStageP
       knotMat.emissive.lerp(targetColorsRef.current.secondary, lerpAlpha)
       shellMat.color.lerp(targetColorsRef.current.secondary, lerpAlpha)
       ringMat.color.lerp(targetColorsRef.current.primary, lerpAlpha)
+      waveMat.color.lerp(targetColorsRef.current.primary, lerpAlpha)
       particleMat.color.lerp(targetColorsRef.current.particles, lerpAlpha)
       fillLight.color.lerp(targetColorsRef.current.primary, lerpAlpha)
       rimLight.color.lerp(targetColorsRef.current.secondary, lerpAlpha)
 
       // Smoothly decay click shockwave energy
-      p.energy *= Math.pow(0.08, dt)
+      p.energy *= Math.pow(0.11, dt)
       if (p.energy < 0.002) p.energy = 0
 
+      // Drive the expanding 3D shockwave ring on every click
+      const waveProgress = 1 - Math.min(1, p.energy / 1.4)
+      waveMesh.scale.setScalar(0.8 + waveProgress * 2.6)
+      waveMesh.lookAt(camera.position)
+      waveMat.opacity = Math.min(0.85, p.energy * 0.55)
+
       // Smooth pointer follow
-      p.pointerX += (p.targetX - p.pointerX) * Math.min(1, dt * 3.2)
-      p.pointerY += (p.targetY - p.pointerY) * Math.min(1, dt * 3.2)
+      p.pointerX += (p.targetX - p.pointerX) * Math.min(1, dt * 3.8)
+      p.pointerY += (p.targetY - p.pointerY) * Math.min(1, dt * 3.8)
 
       const baseScale = (container.clientWidth || window.innerWidth) < 640 ? 0.68 : (container.clientWidth || window.innerWidth) < 1024 ? 0.85 : 1
-      const shockScale = 1 + Math.sin(elapsed * 18) * 0.035 * p.energy + p.energy * 0.09
+      const shockScale = 1 + Math.sin(elapsed * 20) * 0.045 * p.energy + p.energy * 0.14
       sculpture.scale.setScalar(baseScale * shockScale)
 
       if (!reduced) {
-        const spinBoost = 1 + p.energy * 2.2
-        knotMesh.rotation.x += dt * 0.19 * spinBoost
-        knotMesh.rotation.y += dt * 0.28 * spinBoost
-        shellMesh.rotation.x -= dt * 0.08 * spinBoost
-        shellMesh.rotation.y += dt * 0.11 * spinBoost
-        ringMesh.rotation.z += dt * 0.18 * spinBoost
-        particles.rotation.y = elapsed * 0.025 + p.pointerX * 0.16
-        particles.rotation.x = p.pointerY * 0.08
+        const spinBoost = 1 + p.energy * 3.2
+        knotMesh.rotation.x += dt * 0.22 * spinBoost
+        knotMesh.rotation.y += dt * 0.32 * spinBoost
+        shellMesh.rotation.x -= dt * 0.1 * spinBoost
+        shellMesh.rotation.y += dt * 0.14 * spinBoost
+        ringMesh.rotation.z += dt * 0.22 * spinBoost
+        particles.rotation.y = elapsed * 0.03 + p.pointerX * 0.2
+        particles.rotation.x = p.pointerY * 0.1
       }
 
       // Subtle parallax responding to pointer & hero scroll progress
-      sculpture.position.x = p.pointerX * 0.4
-      sculpture.position.y = p.pointerY * 0.24 - p.scroll * 0.85
-      knotMat.emissiveIntensity = 0.1 + p.energy * 0.35
+      sculpture.position.x = p.pointerX * 0.55
+      sculpture.position.y = p.pointerY * 0.32 - p.scroll * 0.85
+      knotMat.emissiveIntensity = 0.22 + p.energy * 0.72
 
       renderer.render(scene, camera)
     }
@@ -276,6 +294,8 @@ export function KineticStage({ themeId, enabled, className = '' }: KineticStageP
       shellMat.dispose()
       ringGeo.dispose()
       ringMat.dispose()
+      waveGeo.dispose()
+      waveMat.dispose()
       particleGeo.dispose()
       particleMat.dispose()
       dotTexture.dispose()
