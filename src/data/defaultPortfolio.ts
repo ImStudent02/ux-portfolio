@@ -234,10 +234,12 @@ export const DEFAULT_PORTFOLIO: PortfolioData = {
       tags: ['Motion Craft', 'CSS Architecture', 'Storytelling'],
     },
   ],
+  music: [],
   sections: [
     { id: 'hero', label: 'Hero Stage', visible: true },
     { id: 'work', label: 'Selected Work', visible: true },
     { id: 'playground', label: 'Surprise Lab', visible: true },
+    { id: 'music', label: 'My Music', visible: true },
     { id: 'skills', label: 'Capabilities', visible: true },
     { id: 'experience', label: 'Journey', visible: true },
     { id: 'about', label: 'About & Ethos', visible: true },

@@ -3,7 +3,23 @@
 
 export type ThemeId = 'obsidian' | 'porcelain' | 'cobalt' | 'terracotta' | 'emerald' | 'prism'
 
-export type SectionId = 'hero' | 'work' | 'playground' | 'skills' | 'experience' | 'about' | 'contact'
+export type SectionId = 'hero' | 'work' | 'playground' | 'music' | 'skills' | 'experience' | 'about' | 'contact'
+
+export type MusicSourceType = 'upload' | 'youtube' | 'drive' | 'url'
+
+export interface MusicTrack {
+  id: string
+  title: string
+  artist: string
+  mood: string
+  sourceType: MusicSourceType
+  sourceUrl: string // YouTube, Google Drive, or direct audio URL (empty for local uploads)
+  fileName?: string
+  mimeType?: string
+  sizeBytes?: number
+  coverColor: string
+  note?: string
+}
 
 export type SurpriseIntensity = 'subtle' | 'balanced' | 'playful'
 
@@ -113,6 +129,7 @@ export interface PortfolioData {
   playground: PlaygroundItem[]
   skills: SkillItem[]
   experience: ExperienceItem[]
+  music: MusicTrack[]
   sections: SectionConfig[]
   motion: MotionSettings
 }

@@ -13,6 +13,7 @@ import {
   Layers,
   LayoutDashboard,
   LogOut,
+  Music2,
   RotateCcw,
   Sparkles,
   Undo2,
@@ -21,6 +22,7 @@ import {
   Wrench,
 } from 'lucide-react'
 import { ExperienceEditor, ProfileEditor, ProjectsEditor, SkillsEditor, ToggleRow } from '@/components/admin/AdminEditors'
+import { MusicEditor } from '@/components/admin/MusicEditor'
 import { KeysDbPanel } from '@/components/admin/KeysDbPanel'
 import { ThemeOrbPicker } from '@/components/ui/MotionPrimitives'
 import { useSurprise } from '@/motion/SurpriseProvider'
@@ -28,7 +30,7 @@ import { usePortfolio } from '@/store/portfolioStore'
 import type { SurpriseIntensity } from '@/types/portfolio'
 import { cn } from '@/lib/utils'
 
-type AdminTab = 'overview' | 'profile' | 'projects' | 'skills' | 'experience' | 'layout' | 'motion' | 'keys' | 'data'
+type AdminTab = 'overview' | 'profile' | 'projects' | 'skills' | 'experience' | 'music' | 'layout' | 'motion' | 'keys' | 'data'
 
 const TABS: { id: AdminTab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
@@ -36,6 +38,7 @@ const TABS: { id: AdminTab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: 'projects', label: 'Projects', icon: FolderKanban },
   { id: 'skills', label: 'Skills', icon: Wrench },
   { id: 'experience', label: 'Timeline', icon: Briefcase },
+  { id: 'music', label: 'My Music', icon: Music2 },
   { id: 'layout', label: 'Sections', icon: Layers },
   { id: 'motion', label: 'Theme & FX', icon: Sparkles },
   { id: 'keys', label: 'Keys & DB', icon: KeyRound },
@@ -253,6 +256,7 @@ export function AdminStudio({
             {tab === 'projects' && <ProjectsEditor />}
             {tab === 'skills' && <SkillsEditor />}
             {tab === 'experience' && <ExperienceEditor />}
+            {tab === 'music' && <MusicEditor />}
             {tab === 'keys' && <KeysDbPanel />}
 
             {tab === 'layout' && (

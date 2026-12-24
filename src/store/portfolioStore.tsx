@@ -9,13 +9,16 @@ import {
 } from 'react'
 import { DEFAULT_PORTFOLIO } from '@/data/defaultPortfolio'
 import { getThemeMeta } from '@/data/themes'
+import { deleteAudioBlob } from '@/lib/audioDb'
 import type {
   ExperienceItem,
   MotionSettings,
+  MusicTrack,
   PlaygroundItem,
   PortfolioData,
   ProfileData,
   ProjectItem,
+  SectionConfig,
   SectionId,
   SkillItem,
 } from '@/types/portfolio'
@@ -39,6 +42,12 @@ function loadInitialData(): PortfolioData {
       const match = defaultProjectsById.get(p.id)
       return match && !p.coverImage ? { ...p, coverImage: match.coverImage } : p
     })
+    // Ensure newly introduced sections (e.g. My Music) appear for existing localStorage users
+    const baseSections: SectionConfig[] = parsed.sections?.length ? [...parsed.sections] : [...DEFAULT_PORTFOLIO.sections]
+    if (!baseSections.some((s) => s.id === 'music')) {
+      const insertAt = Math.min(3, baseSections.length)
+      baseSections.splice(insertAt, 0, { id: 'music', label: 'My Music', visible: true })
+    }
     return {
       ...DEFAULT_PORTFOLIO,
       ...parsed,
@@ -48,11 +57,12 @@ function loadInitialData(): PortfolioData {
         creatorImage: parsed.profile.creatorImage ?? DEFAULT_PORTFOLIO.profile.creatorImage,
       },
       motion: { ...DEFAULT_PORTFOLIO.motion, ...parsed.motion },
-      sections: parsed.sections?.length ? parsed.sections : DEFAULT_PORTFOLIO.sections,
+      sections: baseSections,
       projects: hydratedProjects,
       playground: parsed.playground ?? DEFAULT_PORTFOLIO.playground,
       skills: parsed.skills ?? DEFAULT_PORTFOLIO.skills,
       experience: parsed.experience ?? DEFAULT_PORTFOLIO.experience,
+      music: Array.isArray(parsed.music) ? parsed.music : DEFAULT_PORTFOLIO.music,
     }
   } catch {
     return DEFAULT_PORTFOLIO
@@ -85,6 +95,9 @@ export interface PortfolioContextValue {
   upsertExperience: (item: ExperienceItem) => void
   deleteExperience: (id: string) => void
   moveExperience: (id: string, delta: -1 | 1) => void
+  upsertMusicTrack: (track: MusicTrack) => void
+  deleteMusicTrack: (id: string) => void
+  moveMusicTrack: (id: string, delta: -1 | 1) => void
   toggleSection: (id: SectionId) => void
   moveSection: (id: SectionId, delta: -1 | 1) => void
   importJson: (jsonText: string) => { ok: boolean; error?: string }
@@ -259,6 +272,36 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
     [commit],
   )
 
+  const upsertMusicTrack = useCallback(
+    (track: MusicTrack) => {
+      commit((prev) => {
+        const exists = prev.music.some((t) => t.id === track.id)
+        const music = exists ? prev.music.map((t) => (t.id === track.id ? track : t)) : [track, ...prev.music]
+        return { ...prev, music }
+      })
+    },
+    [commit],
+  )
+
+  const deleteMusicTrack = useCallback(
+    (id: string) => {
+      commit((prev) => ({ ...prev, music: prev.music.filter((t) => t.id !== id) }))
+      void deleteAudioBlob(id)
+    },
+    [commit],
+  )
+
+  const moveMusicTrack = useCallback(
+    (id: string, delta: -1 | 1) => {
+      commit((prev) => {
+        const idx = prev.music.findIndex((t) => t.id === id)
+        if (idx === -1) return prev
+        return { ...prev, music: moveItem(prev.music, idx, delta) }
+      })
+    },
+    [commit],
+  )
+
   const toggleSection = useCallback(
     (id: SectionId) => {
       commit((prev) => ({
@@ -299,6 +342,7 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
           playground: parsed.playground ?? DEFAULT_PORTFOLIO.playground,
           skills: parsed.skills ?? DEFAULT_PORTFOLIO.skills,
           experience: parsed.experience ?? DEFAULT_PORTFOLIO.experience,
+          music: Array.isArray(parsed.music) ? parsed.music : DEFAULT_PORTFOLIO.music,
         }))
         return { ok: true }
       } catch (err) {
@@ -340,6 +384,9 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
       upsertExperience,
       deleteExperience,
       moveExperience,
+      upsertMusicTrack,
+      deleteMusicTrack,
+      moveMusicTrack,
       toggleSection,
       moveSection,
       importJson,
@@ -363,6 +410,9 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
       upsertExperience,
       deleteExperience,
       moveExperience,
+      upsertMusicTrack,
+      deleteMusicTrack,
+      moveMusicTrack,
       toggleSection,
       moveSection,
       importJson,
