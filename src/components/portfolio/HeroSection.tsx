@@ -1,9 +1,15 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useRef } from 'react'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { useGSAP } from '@gsap/react'
 import { ArrowDownRight, Settings2, Shuffle, Sparkles } from 'lucide-react'
 import SplitText from '@/components/SplitText'
 import { MagneticButton, SurpriseCounterPill } from '@/components/ui/MotionPrimitives'
 import { useSurprise } from '@/motion/SurpriseProvider'
+import { prefersReducedMotion } from '@/motion/surpriseEngine'
 import { usePortfolio } from '@/store/portfolioStore'
+
+gsap.registerPlugin(ScrollTrigger, useGSAP)
 
 // Code-split Three.js so the hero headline paints first (better LCP)
 const KineticStage = lazy(() =>
@@ -19,6 +25,39 @@ interface HeroSectionProps {
 export function HeroSection({ onOpenAdmin }: HeroSectionProps) {
   const { data } = usePortfolio()
   const { heroEffect, heroShuffleKey, shuffleHeroEffect, fireBurstRain, triggerShockwave, notify } = useSurprise()
+  const sectionRef = useRef<HTMLElement>(null)
+  const centerpieceRef = useRef<HTMLDivElement>(null)
+  const metricsRef = useRef<HTMLDivElement>(null)
+
+  // Scrubbed depth exit: headline lifts & scales smoothly as you dive into the portfolio
+  useGSAP(
+    () => {
+      if (prefersReducedMotion() || !centerpieceRef.current || !metricsRef.current) return
+      gsap.to(centerpieceRef.current, {
+        y: -72,
+        scale: 0.92,
+        opacity: 0.25,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: 'top top',
+          end: 'bottom 20%',
+          scrub: 0.6,
+        },
+      })
+      gsap.to(metricsRef.current, {
+        y: -36,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: 0.5,
+        },
+      })
+    },
+    { scope: sectionRef },
+  )
 
   const handleShuffle = () => {
     const next = shuffleHeroEffect()
@@ -28,6 +67,7 @@ export function HeroSection({ onOpenAdmin }: HeroSectionProps) {
 
   return (
     <section
+      ref={sectionRef}
       id="hero"
       className="bg-architectural-grid relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden px-4 pt-28 pb-10 sm:px-8 sm:pt-32 sm:pb-12"
     >
@@ -60,7 +100,10 @@ export function HeroSection({ onOpenAdmin }: HeroSectionProps) {
       </div>
 
       {/* Main editorial centerpiece over a soft radial readability scrim */}
-      <div className="relative z-10 mx-auto my-auto flex w-full max-w-6xl flex-col items-center py-12 text-center sm:py-16">
+      <div
+        ref={centerpieceRef}
+        className="relative z-10 mx-auto my-auto flex w-full max-w-6xl flex-col items-center py-12 text-center will-change-transform sm:py-16"
+      >
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -inset-x-6 -inset-y-8 -z-10 rounded-full"
@@ -140,7 +183,7 @@ export function HeroSection({ onOpenAdmin }: HeroSectionProps) {
       </div>
 
       {/* Bottom metrics strip driven by Admin profile metrics */}
-      <div className="relative z-10 mx-auto w-full max-w-6xl">
+      <div ref={metricsRef} className="relative z-10 mx-auto w-full max-w-6xl will-change-transform">
         <div className="glass-surface grid grid-cols-2 divide-x divide-y divide-border rounded-3xl sm:grid-cols-4 sm:divide-y-0">
           {data.profile.metrics.map((metric) => (
             <div key={metric.id} className="flex flex-col items-center justify-center px-4 py-4 text-center sm:py-5">
