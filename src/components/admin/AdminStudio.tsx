@@ -9,6 +9,7 @@ import {
   Eye,
   EyeOff,
   FolderKanban,
+  KeyRound,
   Layers,
   LayoutDashboard,
   RotateCcw,
@@ -19,13 +20,14 @@ import {
   Wrench,
 } from 'lucide-react'
 import { ExperienceEditor, ProfileEditor, ProjectsEditor, SkillsEditor, ToggleRow } from '@/components/admin/AdminEditors'
+import { KeysDbPanel } from '@/components/admin/KeysDbPanel'
 import { ThemeOrbPicker } from '@/components/ui/MotionPrimitives'
 import { useSurprise } from '@/motion/SurpriseProvider'
 import { usePortfolio } from '@/store/portfolioStore'
 import type { SurpriseIntensity } from '@/types/portfolio'
 import { cn } from '@/lib/utils'
 
-type AdminTab = 'overview' | 'profile' | 'projects' | 'skills' | 'experience' | 'layout' | 'motion' | 'data'
+type AdminTab = 'overview' | 'profile' | 'projects' | 'skills' | 'experience' | 'layout' | 'motion' | 'keys' | 'data'
 
 const TABS: { id: AdminTab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
@@ -35,6 +37,7 @@ const TABS: { id: AdminTab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: 'experience', label: 'Timeline', icon: Briefcase },
   { id: 'layout', label: 'Sections', icon: Layers },
   { id: 'motion', label: 'Theme & FX', icon: Sparkles },
+  { id: 'keys', label: 'Keys & DB', icon: KeyRound },
   { id: 'data', label: 'Import / Export', icon: Database },
 ]
 
@@ -231,6 +234,7 @@ export function AdminStudio({ onClose }: { onClose: () => void }) {
             {tab === 'projects' && <ProjectsEditor />}
             {tab === 'skills' && <SkillsEditor />}
             {tab === 'experience' && <ExperienceEditor />}
+            {tab === 'keys' && <KeysDbPanel />}
 
             {tab === 'layout' && (
               <div className="glass-surface rounded-3xl p-6 space-y-4">
