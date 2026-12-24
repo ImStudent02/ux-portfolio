@@ -36,6 +36,7 @@ interface ToastItem {
 export interface SurpriseContextValue {
   lastSurprise: string
   surpriseCount: number
+  discoveredEffects: string[]
   heroEffect: SplitTextEffect
   heroShuffleKey: number
   shockwaveSignal: { id: number; x: number; y: number }
@@ -45,6 +46,7 @@ export interface SurpriseContextValue {
   triggerShockwave: (nx?: number, ny?: number) => void
   switchThemeAnimated: (nextTheme: ThemeId, origin?: { x: number; y: number }) => void
   cycleThemeAnimated: (origin?: { x: number; y: number }) => void
+  triggerPageCurtain: (label: string, applyRoute: () => void, accentColor?: string, origin?: { x: number; y: number }) => void
   notify: (message: string, detail?: string) => void
 }
 
@@ -139,6 +141,7 @@ export function SurpriseProvider({ children }: { children: ReactNode }) {
 
   const [lastSurprise, setLastSurprise] = useState('Click anywhere')
   const [surpriseCount, setSurpriseCount] = useState(0)
+  const [discoveredEffects, setDiscoveredEffects] = useState<string[]>([])
   const [heroEffect, setHeroEffect] = useState<SplitTextEffect>('rise')
   const [heroShuffleKey, setHeroShuffleKey] = useState(0)
   const [shockwaveSignal, setShockwaveSignal] = useState({ id: 0, x: 0, y: 0 })
@@ -307,8 +310,10 @@ export function SurpriseProvider({ children }: { children: ReactNode }) {
       shapesRef.current = [...shapesRef.current.slice(-140), ...burst]
       startLoop()
 
-      setLastSurprise(CLICK_EFFECT_LABELS[effect])
+      const label = CLICK_EFFECT_LABELS[effect]
+      setLastSurprise(label)
       setSurpriseCount((c) => c + 1)
+      setDiscoveredEffects((prev) => (prev.includes(label) ? prev : [...prev, label]))
       return effect
     },
     [startLoop],
@@ -354,11 +359,37 @@ export function SurpriseProvider({ children }: { children: ReactNode }) {
       runThemeCurtain(curtainRef.current, transition, point, curtainBg, () => {
         updateMotion({ theme: nextTheme })
       })
-      setLastSurprise(THEME_TRANSITION_LABELS[transition])
+      const tLabel = THEME_TRANSITION_LABELS[transition]
+      setLastSurprise(tLabel)
       setSurpriseCount((c) => c + 1)
-      notify(`Theme: ${targetMeta.name}`, `Transition: ${THEME_TRANSITION_LABELS[transition]}`)
+      setDiscoveredEffects((prev) => (prev.includes(tLabel) ? prev : [...prev, tLabel]))
+      notify(`Theme: ${targetMeta.name}`, `Transition: ${tLabel}`)
     },
     [notify, updateMotion],
+  )
+
+  // Fires a randomized dual-gradient curtain wipe when switching between pages/tabs
+  const triggerPageCurtain = useCallback(
+    (label: string, applyRoute: () => void, accentColor?: string, origin?: { x: number; y: number }) => {
+      const current = motionRef.current
+      if (!current.surpriseEnabled || prefersReducedMotion()) {
+        applyRoute()
+        return
+      }
+      const theme = getThemeMeta(current.theme)
+      const transition = pickNonRepeating('page-curtain', THEME_TRANSITIONS)
+      const point = origin ?? { x: window.innerWidth * 0.5, y: window.innerHeight * 0.08 }
+      const bg = accentColor
+        ? `linear-gradient(135deg, ${accentColor} 0%, ${theme.brand2} 100%)`
+        : `linear-gradient(135deg, ${theme.brand} 0%, ${theme.brand2} 100%)`
+
+      runThemeCurtain(curtainRef.current, transition, point, bg, applyRoute)
+      const tLabel = THEME_TRANSITION_LABELS[transition]
+      setLastSurprise(`${label} · ${tLabel}`)
+      setSurpriseCount((c) => c + 1)
+      setDiscoveredEffects((prev) => (prev.includes(tLabel) ? prev : [...prev, tLabel]))
+    },
+    [],
   )
 
   const cycleThemeAnimated = useCallback(
@@ -394,6 +425,7 @@ export function SurpriseProvider({ children }: { children: ReactNode }) {
     () => ({
       lastSurprise,
       surpriseCount,
+      discoveredEffects,
       heroEffect,
       heroShuffleKey,
       shockwaveSignal,
@@ -403,11 +435,13 @@ export function SurpriseProvider({ children }: { children: ReactNode }) {
       triggerShockwave,
       switchThemeAnimated,
       cycleThemeAnimated,
+      triggerPageCurtain,
       notify,
     }),
     [
       lastSurprise,
       surpriseCount,
+      discoveredEffects,
       heroEffect,
       heroShuffleKey,
       shockwaveSignal,
@@ -417,6 +451,7 @@ export function SurpriseProvider({ children }: { children: ReactNode }) {
       triggerShockwave,
       switchThemeAnimated,
       cycleThemeAnimated,
+      triggerPageCurtain,
       notify,
     ],
   )
