@@ -98,7 +98,7 @@ export function AdminStudio({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <div className="min-h-screen bg-background px-4 py-6 sm:px-8 sm:py-8">
+    <div className="min-h-screen px-4 py-6 sm:px-8 sm:py-8">
       <div className="mx-auto max-w-7xl space-y-6">
         {/* Sticky top control bar */}
         <header className="glass-surface sticky top-3 z-40 flex flex-wrap items-center justify-between gap-3 rounded-3xl px-4 py-3 sm:px-6">

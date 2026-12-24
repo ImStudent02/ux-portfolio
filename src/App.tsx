@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { Navbar } from '@/components/portfolio/Navbar'
 import { MobileTabDock } from '@/components/portfolio/MobileTabDock'
 import { LiquidGlassDefs } from '@/components/ui/LiquidGlassDefs'
+import { VectorBackdrop } from '@/components/ui/VectorBackdrop'
 import {
   AboutSection,
   ContactFooter,
@@ -114,15 +115,16 @@ function PortfolioShell() {
   )
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="relative min-h-screen bg-background text-foreground">
       <LiquidGlassDefs />
+      <VectorBackdrop />
       {/* Keyboard skip link for WCAG 2.2 compliance */}
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
 
       {route.name === 'admin' ? (
-        <main id="main-content" ref={stageRef}>
+        <main id="main-content" ref={stageRef} className="relative z-10">
           <Suspense fallback={PageFallback}>
             <AdminStudio onClose={() => goTo({ name: 'home' })} />
           </Suspense>
@@ -132,7 +134,7 @@ function PortfolioShell() {
           <ScrollChrome />
           <Navbar activeRoute={route.name} onNavigate={(r, o) => goTo(r, o)} />
 
-          <main id="main-content" ref={stageRef} className="pb-24 md:pb-0">
+          <main id="main-content" ref={stageRef} className="relative z-10 pb-24 md:pb-0">
             {route.name === 'home' && (
               <>
                 <HomePage onNavigate={(r, o) => goTo(r, o)} onOpenProject={openProject} />
