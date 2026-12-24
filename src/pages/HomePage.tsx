@@ -1,4 +1,4 @@
-import { ArrowUpRight, Compass, FolderKanban, Mail, Sparkles } from 'lucide-react'
+import { Aperture, ArrowUpRight, Compass, FolderKanban, Mail, Sparkles } from 'lucide-react'
 import { HeroSection } from '@/components/portfolio/HeroSection'
 import { GlassCard, SectionHeader, SurpriseReveal } from '@/components/ui/MotionPrimitives'
 import type { RouteName } from '@/router/useHashRoute'
@@ -60,6 +60,68 @@ export function HomePage({ onNavigate, onOpenProject }: HomePageProps) {
   return (
     <div>
       <HeroSection onOpenAdmin={() => onNavigate({ name: 'admin' })} />
+
+      {/* Instagram-Creator Visual Reels / Story Strip (swipeable on mobile!) */}
+      {data.projects.length > 0 && (
+        <section id="visual-feed" className="px-4 py-12 sm:px-8 sm:py-16">
+          <div className="mx-auto max-w-6xl">
+            <div className="mb-6 flex items-end justify-between gap-4">
+              <div>
+                <p className="inline-flex items-center gap-2 font-mono text-xs tracking-wider uppercase" style={{ color: 'var(--brand)' }}>
+                  <Aperture className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Visual Feed · Creator Reels</span>
+                </p>
+                <h2 className="mt-1 font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+                  Nature, light &amp;{' '}
+                  <span className="font-editorial font-normal italic" style={{ color: 'var(--brand)' }}>
+                    liquid glass.
+                  </span>
+                </h2>
+              </div>
+              <span className="hidden font-mono text-[11px] uppercase tracking-wider text-muted-foreground sm:inline">
+                Swipe or tap any frame
+              </span>
+            </div>
+
+            <div className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 md:grid md:grid-cols-4 md:overflow-visible">
+              {data.projects.slice(0, 4).map((project) => (
+                <button
+                  key={`reel-${project.id}`}
+                  type="button"
+                  onClick={(e) => onOpenProject(project, { x: e.clientX, y: e.clientY })}
+                  className="liquid-rim press-feedback group relative aspect-[4/5] w-[72vw] max-w-[280px] shrink-0 cursor-pointer snap-start overflow-hidden rounded-[2rem] border border-white/15 text-left shadow-xl md:w-auto md:max-w-none"
+                  style={{
+                    background: `linear-gradient(155deg, ${project.accentFrom} 0%, ${project.accentTo} 100%)`,
+                  }}
+                >
+                  {project.coverImage && (
+                    <img
+                      src={project.coverImage}
+                      alt={project.title}
+                      loading="lazy"
+                      decoding="async"
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none'
+                      }}
+                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+                    />
+                  )}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent"
+                  />
+                  <div className="glass-surface absolute inset-x-3 bottom-3 rounded-2xl p-3.5 text-white">
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-white/80">
+                      {project.category} · {project.year}
+                    </p>
+                    <p className="mt-0.5 truncate text-sm font-semibold text-white">{project.title}</p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Four distinct rooms / portals */}
       <section id="portals" className="px-4 py-20 sm:px-8 sm:py-28">
@@ -157,15 +219,31 @@ export function HomePage({ onNavigate, onOpenProject }: HomePageProps) {
                       className="flex h-full w-full cursor-pointer flex-col text-left"
                     >
                       <div
-                        className="relative flex min-h-52 flex-col justify-between p-6 sm:p-8"
+                        className="relative flex min-h-60 flex-col justify-between overflow-hidden p-6 sm:p-8"
                         style={{
                           background: `linear-gradient(135deg, ${project.accentFrom} 0%, ${project.accentTo} 100%)`,
                         }}
                       >
-                        <span className="w-fit rounded-full bg-black/30 px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-wider text-white backdrop-blur-md">
+                        {project.coverImage && (
+                          <img
+                            src={project.coverImage}
+                            alt={project.title}
+                            loading="lazy"
+                            decoding="async"
+                            onError={(e) => {
+                              e.currentTarget.style.display = 'none'
+                            }}
+                            className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                          />
+                        )}
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/15"
+                        />
+                        <span className="relative z-10 w-fit rounded-full bg-black/35 px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-wider text-white backdrop-blur-md">
                           {project.category} · {project.year}
                         </span>
-                        <h3 className="mt-8 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+                        <h3 className="relative z-10 mt-8 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
                           {project.title}
                         </h3>
                       </div>

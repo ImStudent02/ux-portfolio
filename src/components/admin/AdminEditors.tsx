@@ -369,6 +369,7 @@ export function ProjectsEditor() {
               />
               <FieldInput label="Gradient Start Hex" value={selected.accentFrom} onChange={(v) => updateSelected({ accentFrom: v })} />
               <FieldInput label="Gradient End Hex" value={selected.accentTo} onChange={(v) => updateSelected({ accentTo: v })} />
+              <FieldInput label="Cover Image URL (optional)" value={selected.coverImage ?? ''} placeholder="/images/proj-kinetik.jpg or https://..." onChange={(v) => updateSelected({ coverImage: v || undefined })} />
               <FieldInput label="Live URL (optional)" value={selected.liveUrl ?? ''} onChange={(v) => updateSelected({ liveUrl: v || undefined })} />
               <FieldInput label="Repo URL (optional)" value={selected.repoUrl ?? ''} onChange={(v) => updateSelected({ repoUrl: v || undefined })} />
             </div>

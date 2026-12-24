@@ -353,27 +353,48 @@ export function AboutSection() {
           </div>
 
           <SurpriseReveal delay={0.08} className="lg:col-span-5">
-            <GlassCard className="flex h-full flex-col justify-between gap-6 p-7 sm:p-10">
-              <div>
-                <p className="font-mono text-xs tracking-wider uppercase" style={{ color: 'var(--brand)' }}>
-                  Operating Principles
-                </p>
-                <ul className="mt-5 space-y-4">
-                  {data.profile.values.map((val, idx) => (
-                    <li key={val} className="flex items-start gap-3.5">
-                      <span className="mt-0.5 font-mono text-xs text-muted-foreground">0{idx + 1}</span>
-                      <span className="text-sm leading-relaxed text-foreground sm:text-base">{val}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+            <div className="flex h-full flex-col gap-6">
+              {data.profile.creatorImage && (
+                <div className="liquid-rim relative aspect-[4/5] w-full overflow-hidden rounded-3xl border border-white/15 bg-card shadow-xl">
+                  <img
+                    src={data.profile.creatorImage}
+                    alt={`${data.profile.name} creative studio`}
+                    loading="lazy"
+                    decoding="async"
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none'
+                    }}
+                    className="h-full w-full object-cover"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+                  <span className="glass-surface absolute right-4 bottom-4 left-4 rounded-2xl px-4 py-2.5 font-mono text-[11px] uppercase tracking-wider text-white">
+                    Studio Atmosphere · {data.profile.location}
+                  </span>
+                </div>
+              )}
 
-              <div className="rounded-2xl border border-border bg-secondary/50 p-4 text-xs leading-relaxed text-muted-foreground">
-                Every primitive in this repo — <code className="text-foreground">SurpriseEngine</code>,{' '}
-                <code className="text-foreground">KineticStage</code>, <code className="text-foreground">GlassCard</code>,
-                and the full <code className="text-foreground">Admin Studio</code> — is modular and ready to reuse.
-              </div>
-            </GlassCard>
+              <GlassCard className="flex flex-1 flex-col justify-between gap-6 p-7 sm:p-8">
+                <div>
+                  <p className="font-mono text-xs tracking-wider uppercase" style={{ color: 'var(--brand)' }}>
+                    Operating Principles
+                  </p>
+                  <ul className="mt-5 space-y-4">
+                    {data.profile.values.map((val, idx) => (
+                      <li key={val} className="flex items-start gap-3.5">
+                        <span className="mt-0.5 font-mono text-xs text-muted-foreground">0{idx + 1}</span>
+                        <span className="text-sm leading-relaxed text-foreground sm:text-base">{val}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="rounded-2xl border border-border bg-secondary/50 p-4 text-xs leading-relaxed text-muted-foreground">
+                  Every primitive in this repo — <code className="text-foreground">SurpriseEngine</code>,{' '}
+                  <code className="text-foreground">KineticStage</code>, <code className="text-foreground">GlassCard</code>,
+                  and the full <code className="text-foreground">Admin Studio</code> — is modular and ready to reuse.
+                </div>
+              </GlassCard>
+            </div>
           </SurpriseReveal>
         </div>
       </div>

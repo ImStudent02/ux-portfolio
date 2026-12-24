@@ -17,6 +17,7 @@ export const DEFAULT_PORTFOLIO: PortfolioData = {
     location: 'Bengaluru, IN · Remote Worldwide',
     email: 'hello@aaravmehta.design',
     bio: 'I bridge visual design and production engineering. From micro-interactions that respond on pointer-down to scalable component platforms and WebGL hero stages, my goal is software that feels effortless, fast, and quietly surprising.',
+    creatorImage: '/images/creator-studio.jpg',
     manifesto:
       'Great craft shouldn’t stay locked behind closed agency doors. Every system in this portfolio — the Admin Studio, the randomized Surprise Engine, the reusable motion primitives — is built clean so others can learn from it, remix it, and ship something better.',
     values: [
@@ -49,6 +50,7 @@ export const DEFAULT_PORTFOLIO: PortfolioData = {
       featured: true,
       accentFrom: '#6366f1',
       accentTo: '#c084fc',
+      coverImage: '/images/proj-kinetik.jpg',
       summary:
         'A unified 64-component library pairing optical typography tokens, translucent layers, and interruptible spring physics with zero layout shift.',
       problem:
@@ -76,6 +78,7 @@ export const DEFAULT_PORTFOLIO: PortfolioData = {
       featured: true,
       accentFrom: '#0ea5e9',
       accentTo: '#6366f1',
+      coverImage: '/images/proj-luma.jpg',
       summary:
         'Real-time WebGL spatial mixer where sound stems float as glass sculptures users drag, sculpt, and harmonize at 60fps.',
       problem:
@@ -102,6 +105,7 @@ export const DEFAULT_PORTFOLIO: PortfolioData = {
       featured: false,
       accentFrom: '#10b981',
       accentTo: '#84cc16',
+      coverImage: '/images/proj-pulse.jpg',
       summary:
         'Reimagined cashflow forecasting around clarity, instant feedback, and keyboard-first workflows that turn spreadsheets into calm decisions.',
       problem:
@@ -127,6 +131,7 @@ export const DEFAULT_PORTFOLIO: PortfolioData = {
       featured: false,
       accentFrom: '#ea580c',
       accentTo: '#f59e0b',
+      coverImage: '/images/proj-verso.jpg',
       summary:
         'An editorial CMS and reader pairing Instrument Serif typography, live theme curtains, and scroll-choreographed visual essays.',
       problem:

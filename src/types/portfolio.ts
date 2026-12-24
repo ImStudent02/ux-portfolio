@@ -31,6 +31,7 @@ export interface ProfileData {
   email: string
   bio: string
   manifesto: string
+  creatorImage?: string
   values: string[]
   metrics: HeroMetric[]
   socials: SocialLink[]
@@ -51,6 +52,7 @@ export interface ProjectItem {
   featured: boolean
   accentFrom: string
   accentTo: string
+  coverImage?: string
   summary: string
   problem: string
   approach: string
