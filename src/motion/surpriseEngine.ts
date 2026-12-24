@@ -69,7 +69,7 @@ export const THEME_TRANSITION_LABELS: Record<ThemeTransitionId, string> = {
   'bloom-fade': 'Radial Bloom',
 }
 
-export const SPLIT_EFFECTS: SplitTextEffect[] = ['rise', 'blur', 'flip', 'pop', 'skew', 'wave', 'fade']
+export const SPLIT_EFFECTS: SplitTextEffect[] = ['rise', 'blur', 'flip', 'pop', 'skew', 'wave']
 
 export const REVEAL_PRESETS: RevealPresetId[] = [
   'rise-settle',
@@ -104,11 +104,11 @@ export function pickNonRepeating<T extends string>(poolKey: string, items: reado
 export function getIntensityFactor(intensity: SurpriseIntensity): number {
   switch (intensity) {
     case 'subtle':
-      return 0.65
+      return 0.85
     case 'playful':
-      return 1.35
+      return 1.65
     default:
-      return 1
+      return 1.28
   }
 }
 
@@ -182,14 +182,14 @@ export function createBurstShapes(
         y,
         vx: 0,
         vy: 0,
-        radius: 6 + i * 10,
-        targetRadius: (58 + i * 34) * k,
+        radius: 8 + i * 12,
+        targetRadius: (82 + i * 44) * k,
         rotation: 0,
         vr: 0,
         color: pickColor(i),
         life: 0,
-        maxLife: 0.58 + i * 0.14,
-        lineWidth: 2.2 - i * 0.7,
+        maxLife: 0.78 + i * 0.16,
+        lineWidth: 3.2 - i * 0.8,
       })
     }
     return shapes
@@ -203,37 +203,37 @@ export function createBurstShapes(
         y,
         vx: 0,
         vy: 0,
-        radius: 4 + i * 6,
-        targetRadius: (36 + i * 28) * k,
+        radius: 6 + i * 8,
+        targetRadius: (52 + i * 38) * k,
         rotation: 0,
         vr: 0,
         color: pickColor(i),
-        life: -i * 0.07,
-        maxLife: 0.55,
-        lineWidth: 1.8,
+        life: -i * 0.08,
+        maxLife: 0.75,
+        lineWidth: 2.5,
       })
     }
     return shapes
   }
 
   if (effect === 'spark-burst') {
-    const count = Math.round(12 * k)
+    const count = Math.round(14 * k)
     for (let i = 0; i < count; i++) {
       const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.3
-      const speed = (105 + Math.random() * 115) * k
+      const speed = (145 + Math.random() * 145) * k
       shapes.push({
         kind: 'circle',
         x,
         y,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
-        radius: 2.5 + Math.random() * 2.5,
-        targetRadius: 0.5,
+        radius: 3.6 + Math.random() * 3.4,
+        targetRadius: 0.8,
         rotation: 0,
         vr: 0,
         color: pickColor(i),
         life: 0,
-        maxLife: 0.48 + Math.random() * 0.22,
+        maxLife: 0.68 + Math.random() * 0.28,
         lineWidth: 1,
       })
     }
@@ -241,25 +241,25 @@ export function createBurstShapes(
   }
 
   if (effect === 'shard-fan') {
-    const count = Math.round(9 * k)
+    const count = Math.round(10 * k)
     const base = Math.random() * Math.PI * 2
     for (let i = 0; i < count; i++) {
       const angle = base + (Math.PI * 2 * i) / count
-      const speed = (130 + Math.random() * 80) * k
+      const speed = (165 + Math.random() * 105) * k
       shapes.push({
         kind: 'shard',
         x,
         y,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
-        radius: (8 + Math.random() * 6) * k,
-        targetRadius: 1,
+        radius: (12 + Math.random() * 8) * k,
+        targetRadius: 1.5,
         rotation: angle,
-        vr: (Math.random() - 0.5) * 6,
+        vr: (Math.random() - 0.5) * 7,
         color: pickColor(i),
         life: 0,
-        maxLife: 0.52 + Math.random() * 0.18,
-        lineWidth: 2,
+        maxLife: 0.7 + Math.random() * 0.22,
+        lineWidth: 2.8,
       })
     }
     return shapes
@@ -274,79 +274,79 @@ export function createBurstShapes(
         y,
         vx: 0,
         vy: 0,
-        radius: (16 + i * 16) * k,
-        targetRadius: (50 + i * 24) * k,
+        radius: (20 + i * 20) * k,
+        targetRadius: (68 + i * 30) * k,
         rotation: start,
-        vr: (i % 2 === 0 ? 1 : -1) * (3.2 + i * 0.8),
+        vr: (i % 2 === 0 ? 1 : -1) * (3.6 + i * 0.9),
         color: pickColor(i),
         life: 0,
-        maxLife: 0.62,
-        lineWidth: 2.4 - i * 0.4,
+        maxLife: 0.82,
+        lineWidth: 3.2 - i * 0.5,
         angleStart: start,
-        angleSpan: Math.PI * (0.65 + Math.random() * 0.4),
+        angleSpan: Math.PI * (0.75 + Math.random() * 0.4),
       })
     }
     return shapes
   }
 
   if (effect === 'comet-arc') {
-    const count = Math.round(8 * k)
+    const count = Math.round(10 * k)
     for (let i = 0; i < count; i++) {
-      const angle = -Math.PI * 0.85 + Math.random() * Math.PI * 0.7
-      const speed = (120 + Math.random() * 140) * k
+      const angle = -Math.PI * 0.9 + Math.random() * Math.PI * 0.8
+      const speed = (155 + Math.random() * 165) * k
       shapes.push({
         kind: 'star',
         x,
         y,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
-        radius: (4.5 + Math.random() * 4) * k,
-        targetRadius: 0.8,
+        radius: (6.5 + Math.random() * 5) * k,
+        targetRadius: 1,
         rotation: Math.random() * Math.PI,
-        vr: (Math.random() - 0.5) * 8,
+        vr: (Math.random() - 0.5) * 9,
         color: pickColor(i),
         life: 0,
-        maxLife: 0.6 + Math.random() * 0.2,
-        lineWidth: 1.8,
+        maxLife: 0.8 + Math.random() * 0.24,
+        lineWidth: 2.2,
       })
     }
     return shapes
   }
 
-  // prism-flash: crisp ring + small radial diamond stars
+  // prism-flash: crisp glowing ring + radial diamond stars
   shapes.push({
     kind: 'ring',
     x,
     y,
     vx: 0,
     vy: 0,
-    radius: 8,
-    targetRadius: 68 * k,
+    radius: 10,
+    targetRadius: 92 * k,
     rotation: 0,
     vr: 0,
     color: pickColor(0),
     life: 0,
-    maxLife: 0.48,
-    lineWidth: 2.5,
+    maxLife: 0.68,
+    lineWidth: 3.2,
   })
-  const count = Math.round(6 * k)
+  const count = Math.round(8 * k)
   for (let i = 0; i < count; i++) {
-    const angle = (Math.PI * 2 * i) / count + Math.PI / 6
-    const speed = 115 * k
+    const angle = (Math.PI * 2 * i) / count + Math.PI / 8
+    const speed = 150 * k
     shapes.push({
       kind: 'star',
       x,
       y,
       vx: Math.cos(angle) * speed,
       vy: Math.sin(angle) * speed,
-      radius: 5.5 * k,
-      targetRadius: 0.5,
+      radius: 7.5 * k,
+      targetRadius: 0.8,
       rotation: angle,
-      vr: 5,
+      vr: 6,
       color: pickColor(i + 1),
       life: 0,
-      maxLife: 0.52,
-      lineWidth: 1.6,
+      maxLife: 0.72,
+      lineWidth: 2,
     })
   }
   return shapes

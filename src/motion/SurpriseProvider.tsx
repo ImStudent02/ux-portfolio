@@ -218,6 +218,8 @@ export function SurpriseProvider({ children }: { children: ReactNode }) {
         ctx.globalAlpha = alpha
         ctx.strokeStyle = s.color
         ctx.fillStyle = s.color
+        ctx.shadowColor = s.color
+        ctx.shadowBlur = 14
         ctx.lineWidth = s.lineWidth
 
         if (s.kind === 'ring') {
@@ -348,7 +350,8 @@ export function SurpriseProvider({ children }: { children: ReactNode }) {
       }
 
       const transition = pickNonRepeating('theme', THEME_TRANSITIONS)
-      runThemeCurtain(curtainRef.current, transition, point, targetMeta.brand, () => {
+      const curtainBg = `linear-gradient(135deg, ${targetMeta.brand} 0%, ${targetMeta.brand2} 100%)`
+      runThemeCurtain(curtainRef.current, transition, point, curtainBg, () => {
         updateMotion({ theme: nextTheme })
       })
       setLastSurprise(THEME_TRANSITION_LABELS[transition])
