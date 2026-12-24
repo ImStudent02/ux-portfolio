@@ -412,6 +412,7 @@ export function SurpriseProvider({ children }: { children: ReactNode }) {
             updateMotion({ theme: nextTheme })
           },
           targetMeta.brand,
+          point,
         )
       } else {
         runProViewTransition(transition, point, () => {
@@ -445,10 +446,10 @@ export function SurpriseProvider({ children }: { children: ReactNode }) {
         return
       }
       const transition = pickNonRepeating('page-curtain', THEME_TRANSITIONS)
+      const point = origin ?? { x: window.innerWidth * 0.5, y: window.innerHeight * 0.5 }
       if (svgTransRef.current) {
-        svgTransRef.current.play(label, applyRoute, accentColor)
+        svgTransRef.current.play(label, applyRoute, accentColor, point)
       } else {
-        const point = origin ?? { x: window.innerWidth * 0.5, y: window.innerHeight * 0.08 }
         runProViewTransition(transition, point, applyRoute)
       }
       const tLabel = THEME_TRANSITION_LABELS[transition]
