@@ -12,6 +12,7 @@ import {
   SkillsSection,
 } from '@/components/portfolio/SkillsExperienceSection'
 import { WorkSection } from '@/components/portfolio/WorkSection'
+import { ScrollChrome } from '@/components/ui/ScrollChrome'
 import { SurpriseProvider } from '@/motion/SurpriseProvider'
 import { prefersReducedMotion, pickNonRepeating, VIEW_TRANSITIONS } from '@/motion/surpriseEngine'
 import { PortfolioProvider, usePortfolio } from '@/store/portfolioStore'
@@ -129,6 +130,7 @@ function PortfolioShell() {
         </main>
       ) : (
         <>
+          <ScrollChrome />
           <Navbar onOpenAdmin={openAdmin} />
           <main id="main-content">
             {data.sections.filter((s) => s.visible).map((s) => renderSection(s.id))}
