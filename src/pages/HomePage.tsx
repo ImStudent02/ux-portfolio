@@ -78,6 +78,10 @@ export function HomePage({ onNavigate, onOpenProject }: HomePageProps) {
     <div>
       <HeroSection onOpenAdmin={() => onNavigate({ name: 'admin' })} />
 
+      <div className="mx-auto max-w-6xl px-4 sm:px-8">
+        <div className="section-divider" aria-hidden="true" />
+      </div>
+
       {/* Level-Select World Map connected by animated SVG path */}
       <section id="world-map" className="relative px-4 py-20 sm:px-8 sm:py-28">
         <div className="mx-auto max-w-6xl">
@@ -120,7 +124,7 @@ export function HomePage({ onNavigate, onOpenProject }: HomePageProps) {
                       type="button"
                       onMouseEnter={() => synthFx.hover()}
                       onClick={(e) => onNavigate({ name: level.route }, { x: e.clientX, y: e.clientY })}
-                      className="hud-chamfer press-feedback group relative flex aspect-[4/5] w-full cursor-pointer flex-col justify-between overflow-hidden border border-white/15 p-6 text-left shadow-2xl"
+                      className="hud-chamfer press-feedback group relative flex aspect-[4/5] w-full cursor-pointer flex-col justify-between overflow-hidden border border-white/15 p-6 text-left shadow-2xl transition-shadow duration-300 hover:shadow-[0_24px_60px_-20px_color-mix(in_srgb,var(--brand)_55%,rgba(0,0,0,0.85))]"
                       style={{ background: '#090c14' }}
                     >
                       <img
@@ -135,7 +139,15 @@ export function HomePage({ onNavigate, onOpenProject }: HomePageProps) {
                       />
                       <div
                         aria-hidden="true"
-                        className="absolute inset-0 bg-gradient-to-t from-black/92 via-black/35 to-black/30 transition-opacity group-hover:opacity-90"
+                        className="absolute inset-0 bg-gradient-to-t from-black/94 via-black/40 to-black/28"
+                      />
+                      {/* Colored corner ambient glow (zero-blur radial gradient for locked 60fps) */}
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -top-10 -right-10 h-44 w-44 rounded-full opacity-45 transition-opacity duration-300 group-hover:opacity-75"
+                        style={{
+                          background: `radial-gradient(circle, ${level.accent} 0%, transparent 70%)`,
+                        }}
                       />
 
                       {/* Animated glowing accent frame bar */}
@@ -181,6 +193,10 @@ export function HomePage({ onNavigate, onOpenProject }: HomePageProps) {
         </div>
       </section>
 
+      <div className="mx-auto max-w-6xl px-4 sm:px-8">
+        <div className="section-divider" aria-hidden="true" />
+      </div>
+
       {/* Playable Arcade Mini-Game directly on Home! */}
       <section id="arcade-preview" className="px-4 py-14 sm:px-8 sm:py-20">
         <div className="mx-auto max-w-6xl">
@@ -194,6 +210,10 @@ export function HomePage({ onNavigate, onOpenProject }: HomePageProps) {
           <OrbCatcherGame />
         </div>
       </section>
+
+      <div className="mx-auto max-w-6xl px-4 sm:px-8">
+        <div className="section-divider" aria-hidden="true" />
+      </div>
 
       {/* Full-bleed asymmetric Featured Quest Strips (no boxy card grid!) */}
       {featured.length > 0 && (

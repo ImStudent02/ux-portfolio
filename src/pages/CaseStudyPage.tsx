@@ -166,8 +166,12 @@ export function CaseStudyPage({ project, projects, onBack, onOpenProject }: Case
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             {project.metrics.map((m) => (
               <GlassCard key={m.label} tilt={false} className="p-6 sm:p-7">
-                <p className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">{m.value}</p>
-                <p className="mt-1 font-mono text-xs uppercase tracking-widest text-muted-foreground">{m.label}</p>
+                <p className="font-heading text-gradient-brand text-3xl font-bold tracking-tight sm:text-4xl">
+                  {m.value}
+                </p>
+                <p className="mt-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
+                  {m.label}
+                </p>
               </GlassCard>
             ))}
           </div>
@@ -271,7 +275,7 @@ export function CaseStudyPage({ project, projects, onBack, onOpenProject }: Case
             {/* Full stacked editorial chapters */}
             <div className="space-y-8">
               <div className="border-t border-border pt-8">
-                <span className="font-editorial text-5xl italic" style={{ color: 'var(--brand)' }}>
+                <span className="font-editorial text-gradient-brand text-5xl italic">
                   01
                 </span>
                 <h2 className="mt-2 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
@@ -281,7 +285,7 @@ export function CaseStudyPage({ project, projects, onBack, onOpenProject }: Case
               </div>
 
               <div className="border-t border-border pt-8">
-                <span className="font-editorial text-5xl italic" style={{ color: 'var(--brand)' }}>
+                <span className="font-editorial text-gradient-brand text-5xl italic">
                   02
                 </span>
                 <h2 className="mt-2 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
@@ -291,7 +295,7 @@ export function CaseStudyPage({ project, projects, onBack, onOpenProject }: Case
               </div>
 
               <div className="border-t border-border pt-8">
-                <span className="font-editorial text-5xl italic" style={{ color: 'var(--brand)' }}>
+                <span className="font-editorial text-gradient-brand text-5xl italic">
                   03
                 </span>
                 <h2 className="mt-2 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">

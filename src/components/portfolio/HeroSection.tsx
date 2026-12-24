@@ -129,13 +129,19 @@ export function HeroSection({ onOpenAdmin }: HeroSectionProps) {
 
       {/* Top metadata row */}
       <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3">
-        <div className="glass-surface inline-flex items-center gap-2.5 rounded-full px-3.5 py-1.5 text-xs font-medium text-foreground">
-          <span className="relative flex h-2 w-2" aria-hidden="true">
+        <div className="glass-surface badge-shimmer inline-flex items-center gap-2.5 rounded-full px-3.5 py-1.5 text-xs font-medium text-foreground">
+          <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
             <span
               className="animate-pulse-dot absolute inset-0 rounded-full"
-              style={{ background: 'var(--brand)' }}
+              style={{ background: 'linear-gradient(135deg, var(--brand), var(--brand-2))' }}
             />
-            <span className="relative h-2 w-2 rounded-full" style={{ background: 'var(--brand)' }} />
+            <span
+              className="relative h-2.5 w-2.5 rounded-full"
+              style={{
+                background: 'linear-gradient(135deg, var(--brand), var(--brand-2))',
+                boxShadow: '0 0 10px var(--brand)',
+              }}
+            />
           </span>
           <span>{data.profile.availability}</span>
         </div>
@@ -176,7 +182,7 @@ export function HeroSection({ onOpenAdmin }: HeroSectionProps) {
               duration={0.95}
               trigger="load"
             />
-            <span className="font-editorial block font-normal italic" style={{ color: 'var(--brand)' }}>
+            <span className="font-editorial text-gradient-brand block font-normal italic">
               <SplitText
                 key={`accent-${heroShuffleKey}-${data.profile.headlineAccent}`}
                 text={data.profile.headlineAccent}
@@ -242,13 +248,18 @@ export function HeroSection({ onOpenAdmin }: HeroSectionProps) {
 
       {/* Bottom metrics strip driven by Admin profile metrics */}
       <div ref={metricsRef} className="relative z-10 mx-auto w-full max-w-6xl will-change-transform">
-        <div className="glass-surface grid grid-cols-2 divide-x divide-y divide-border rounded-3xl sm:grid-cols-4 sm:divide-y-0">
+        <div className="glass-surface card-luxury liquid-rim relative grid grid-cols-2 divide-x divide-y divide-border overflow-hidden rounded-3xl sm:grid-cols-4 sm:divide-y-0">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-8 top-0 h-px opacity-80"
+            style={{ background: 'linear-gradient(90deg, transparent, var(--brand), var(--brand-2), transparent)' }}
+          />
           {data.profile.metrics.map((metric) => (
-            <div key={metric.id} className="flex flex-col items-center justify-center px-4 py-4 text-center sm:py-5">
-              <span className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+            <div key={metric.id} className="group flex flex-col items-center justify-center px-4 py-4 text-center transition-colors hover:bg-white/[0.03] sm:py-5">
+              <span className="font-heading text-gradient-subtle text-xl font-bold tracking-tight sm:text-2xl">
                 {metric.value}
               </span>
-              <span className="mt-1 font-mono text-[11px] tracking-wider uppercase text-muted-foreground">
+              <span className="mt-1 font-mono text-[10px] tracking-[0.18em] uppercase text-muted-foreground">
                 {metric.label}
               </span>
             </div>
