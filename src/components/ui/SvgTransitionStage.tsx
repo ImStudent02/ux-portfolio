@@ -16,7 +16,6 @@ export interface SvgTransitionHandle {
 
 const SVG_KINDS: SvgTransitionKind[] = ['hex-honeycomb', 'origami-prism', 'cyber-compass', 'blade-aperture']
 
-// Precompute pointy-top SVG polygon points for a hexagon centered at (cx, cy)
 function hexPoints(cx: number, cy: number, r: number): string {
   return Array.from({ length: 6 }, (_, i) => {
     const angle = (Math.PI / 180) * (60 * i - 30)
@@ -24,32 +23,25 @@ function hexPoints(cx: number, cy: number, r: number): string {
   }).join(' ')
 }
 
-// Build a staggered honeycomb covering the full 1440x900 viewBox cleanly
-const HEX_R = 112
-const HEX_DX = HEX_R * Math.sqrt(3)
-const HEX_DY = HEX_R * 1.5
-const HEX_CELLS: { id: number; cx: number; cy: number; outer: string; inner: string; core: string; alt: boolean }[] = []
-for (let row = 0; row < 7; row++) {
-  for (let col = 0; col < 9; col++) {
-    const cx = col * HEX_DX + (row % 2 === 1 ? HEX_DX / 2 : 0) - 40
-    const cy = row * HEX_DY - 40
-    HEX_CELLS.push({
-      id: row * 9 + col,
-      cx,
-      cy,
-      outer: hexPoints(cx, cy, HEX_R + 2),
-      inner: hexPoints(cx, cy, HEX_R * 0.72),
-      core: hexPoints(cx, cy, HEX_R * 0.28),
-      alt: (row + col) % 2 === 0,
-    })
-  }
-}
+// Lightweight 3-ring honeycomb (ONLY 19 large sculptural hexagons -> 3 GPU group transforms instead of 63!)
+const HEX_R = 165
+const HEX_STEP = HEX_R * Math.sqrt(3)
+const HEX_RING_0 = [{ id: 'c', cx: 720, cy: 450 }]
+const HEX_RING_1 = Array.from({ length: 6 }, (_, i) => {
+  const a = (Math.PI / 180) * (60 * i)
+  return { id: `r1-${i}`, cx: 720 + HEX_STEP * Math.cos(a), cy: 450 + HEX_STEP * Math.sin(a) }
+})
+const HEX_RING_2 = Array.from({ length: 12 }, (_, i) => {
+  const a = (Math.PI / 180) * (30 * i)
+  const dist = i % 2 === 0 ? HEX_STEP * 2 : HEX_STEP * Math.sqrt(3)
+  return { id: `r2-${i}`, cx: 720 + dist * Math.cos(a), cy: 450 + dist * Math.sin(a) }
+})
 
-// Astrolabe degree tick marks around the outer compass bezel
-const COMPASS_TICKS = Array.from({ length: 36 }, (_, i) => {
-  const angle = (i * 10 * Math.PI) / 180
-  const major = i % 3 === 0
-  const r1 = major ? 286 : 296
+// Reduced 24 crisp astrolabe ticks (clean & ultra-fast)
+const COMPASS_TICKS = Array.from({ length: 24 }, (_, i) => {
+  const angle = (i * 15 * Math.PI) / 180
+  const major = i % 2 === 0
+  const r1 = major ? 284 : 296
   const r2 = 312
   return {
     i,
@@ -61,14 +53,14 @@ const COMPASS_TICKS = Array.from({ length: 36 }, (_, i) => {
   }
 })
 
-// 8-blade precision camera iris petals
-const IRIS_BLADES = Array.from({ length: 8 }, (_, i) => ({
-  i,
-  angle: i * 45,
-}))
+// 8-blade precision camera iris petals (animated as ONE smooth GPU group rotation!)
+const IRIS_BLADES = Array.from({ length: 8 }, (_, i) => i * 45)
 
-// Creative, art-directed SVG transition stage — zero plain squares and zero wobbly waves.
-// All 4 bespoke SVG artworks stay pre-mounted for instant frame-0 GSAP playback.
+// Butter-smooth GPU-composited creative SVG transitions.
+// Key perf wins:
+//   - Only 2–4 animated transform groups per transition (no 63-node CPU stagger loops)
+//   - Pure transform/opacity only (zero strokeDashoffset/color-mix CPU repaints per frame)
+//   - Isolated own GPU layer (`will-change: transform, opacity`, `contain: strict`)
 export const SvgTransitionStage = forwardRef<SvgTransitionHandle>(function SvgTransitionStage(_, ref) {
   const rootRef = useRef<HTMLDivElement>(null)
   const labelRef = useRef<HTMLSpanElement>(null)
@@ -76,7 +68,7 @@ export const SvgTransitionStage = forwardRef<SvgTransitionHandle>(function SvgTr
 
   useImperativeHandle(ref, () => ({
     play(label, onMidpoint, accentColor, origin) {
-      const nextKind = pickNonRepeating('svg-trans-v4', SVG_KINDS)
+      const nextKind = pickNonRepeating('svg-trans-v5', SVG_KINDS)
       const root = rootRef.current
       if (!root || prefersReducedMotion()) {
         onMidpoint()
@@ -84,7 +76,7 @@ export const SvgTransitionStage = forwardRef<SvgTransitionHandle>(function SvgTr
       }
 
       if (busyRef.current) {
-        gsap.killTweensOf(root.querySelectorAll('*'))
+        gsap.killTweensOf(root.querySelectorAll('[data-anim]'))
       }
 
       busyRef.current = true
@@ -115,111 +107,81 @@ export const SvgTransitionStage = forwardRef<SvgTransitionHandle>(function SvgTr
         },
       })
 
-      // Crisp HUD label lock-in
+      // Snappy badge pop
       tl.fromTo(
         labelRef.current,
-        { opacity: 0, scale: 0.9, y: 8 },
-        { opacity: 1, scale: 1, y: 0, duration: 0.24, ease: 'power3.out' },
-        0.18,
+        { opacity: 0, scale: 0.92, y: 6 },
+        { opacity: 1, scale: 1, y: 0, duration: 0.2, ease: 'power3.out' },
+        0.12,
       )
-      tl.to(labelRef.current, { opacity: 0, scale: 1.05, y: -8, duration: 0.2, ease: 'power2.in' }, 0.56)
+      tl.to(labelRef.current, { opacity: 0, scale: 1.04, y: -6, duration: 0.16, ease: 'power2.in' }, 0.44)
 
       if (nextKind === 'hex-honeycomb' && activeLayer) {
-        const cells = activeLayer.querySelectorAll<SVGGElement>('[data-hex]')
+        const rings = activeLayer.querySelectorAll<SVGGElement>('[data-anim]')
+        const bg = activeLayer.querySelector<SVGRectElement>('[data-bg]')
+        tl.fromTo(bg, { opacity: 0 }, { opacity: 0.96, duration: 0.2, ease: 'power2.out' }, 0)
         tl.fromTo(
-          cells,
-          { scale: 0, rotation: -30, opacity: 0, transformOrigin: '50% 50%' },
-          {
-            scale: 1,
-            rotation: 0,
-            opacity: 1,
-            duration: 0.34,
-            ease: 'back.out(1.2)',
-            stagger: { amount: 0.2, from: 'center' },
-          },
+          rings,
+          { scale: 0.15, opacity: 0, rotation: -18, transformOrigin: '720px 450px' },
+          { scale: 1, opacity: 1, rotation: 0, duration: 0.28, stagger: 0.045, ease: 'power3.out' },
           0,
         )
-        tl.add(onMidpoint, 0.42)
+        tl.add(onMidpoint, 0.3)
         tl.to(
-          cells,
-          {
-            scale: 0,
-            rotation: 30,
-            opacity: 0,
-            duration: 0.32,
-            ease: 'power3.in',
-            stagger: { amount: 0.18, from: 'edges' },
-          },
-          0.46,
+          rings,
+          { scale: 1.38, opacity: 0, rotation: 18, duration: 0.28, stagger: 0.035, ease: 'power2.in' },
+          0.34,
         )
+        tl.to(bg, { opacity: 0, duration: 0.26, ease: 'power2.inOut' }, 0.38)
       } else if (nextKind === 'origami-prism' && activeLayer) {
-        const backdrop = activeLayer.querySelector<SVGRectElement>('[data-origami-bg]')
-        const diamonds = activeLayer.querySelectorAll<SVGElement>('[data-origami-facet]')
-        const lines = activeLayer.querySelectorAll<SVGGeometryElement>('[data-origami-draw]')
-        lines.forEach((el) => {
-          const len = el.getTotalLength ? el.getTotalLength() : 900
-          gsap.set(el, { strokeDasharray: len, strokeDashoffset: len })
-        })
-        tl.fromTo(backdrop, { opacity: 0 }, { opacity: 0.96, duration: 0.24, ease: 'power2.out' }, 0)
+        const bg = activeLayer.querySelector<SVGRectElement>('[data-bg]')
+        const facets = activeLayer.querySelectorAll<SVGGElement>('[data-anim]')
+        tl.fromTo(bg, { opacity: 0 }, { opacity: 0.96, duration: 0.2, ease: 'power2.out' }, 0)
         tl.fromTo(
-          diamonds,
-          { scale: 0.15, rotation: 90, opacity: 0, transformOrigin: '50% 50%' },
-          { scale: 1, rotation: 0, opacity: 1, duration: 0.38, stagger: 0.055, ease: 'expo.out' },
+          facets,
+          { scale: 0.2, rotation: 65, opacity: 0, transformOrigin: '720px 450px' },
+          { scale: 1, rotation: 0, opacity: 1, duration: 0.28, stagger: 0.04, ease: 'power3.out' },
           0,
         )
-        tl.to(lines, { strokeDashoffset: 0, duration: 0.34, stagger: 0.03, ease: 'power3.out' }, 0.06)
-        tl.add(onMidpoint, 0.4)
+        tl.add(onMidpoint, 0.3)
         tl.to(
-          diamonds,
-          { scale: 1.55, rotation: -60, opacity: 0, duration: 0.36, stagger: 0.04, ease: 'power2.in' },
-          0.46,
+          facets,
+          { scale: 1.45, rotation: -50, opacity: 0, duration: 0.28, stagger: 0.03, ease: 'power2.in' },
+          0.34,
         )
-        tl.to(backdrop, { opacity: 0, duration: 0.32, ease: 'power2.inOut' }, 0.5)
+        tl.to(bg, { opacity: 0, duration: 0.26, ease: 'power2.inOut' }, 0.38)
       } else if (nextKind === 'cyber-compass' && activeLayer) {
-        const bg = activeLayer.querySelector<SVGRectElement>('[data-compass-bg]')
-        const bezel = activeLayer.querySelector<SVGGElement>('[data-compass-bezel]')
-        const innerGear = activeLayer.querySelector<SVGGElement>('[data-compass-inner]')
-        const star = activeLayer.querySelector<SVGElement>('[data-compass-star]')
-        tl.fromTo(bg, { opacity: 0 }, { opacity: 0.96, duration: 0.24, ease: 'power2.out' }, 0)
+        const bg = activeLayer.querySelector<SVGRectElement>('[data-bg]')
+        const parts = activeLayer.querySelectorAll<SVGGElement>('[data-anim]')
+        tl.fromTo(bg, { opacity: 0 }, { opacity: 0.96, duration: 0.2, ease: 'power2.out' }, 0)
         tl.fromTo(
-          bezel,
-          { scale: 0.5, rotation: -90, opacity: 0, transformOrigin: '50% 50%' },
-          { scale: 1, rotation: 0, opacity: 1, duration: 0.4, ease: 'expo.out' },
+          parts,
+          { scale: 0.4, rotation: (i) => (i % 2 === 0 ? -70 : 85), opacity: 0, transformOrigin: '720px 450px' },
+          { scale: 1, rotation: 0, opacity: 1, duration: 0.3, stagger: 0.04, ease: 'power3.out' },
           0,
         )
-        tl.fromTo(
-          innerGear,
-          { scale: 0.3, rotation: 110, opacity: 0, transformOrigin: '50% 50%' },
-          { scale: 1, rotation: 0, opacity: 1, duration: 0.38, ease: 'back.out(1.25)' },
-          0.04,
+        tl.add(onMidpoint, 0.3)
+        tl.to(
+          parts,
+          { scale: 1.38, rotation: (i) => (i % 2 === 0 ? 45 : -55), opacity: 0, duration: 0.28, ease: 'power2.in' },
+          0.34,
         )
-        tl.fromTo(
-          star,
-          { scale: 0, rotation: -45, opacity: 0, transformOrigin: '50% 50%' },
-          { scale: 1, rotation: 0, opacity: 1, duration: 0.3, ease: 'back.out(1.6)' },
-          0.12,
-        )
-        tl.add(onMidpoint, 0.42)
-        tl.to([bezel, innerGear, star], { scale: 1.4, opacity: 0, duration: 0.34, ease: 'power2.in' }, 0.46)
-        tl.to(bg, { opacity: 0, duration: 0.32, ease: 'power2.inOut' }, 0.48)
+        tl.to(bg, { opacity: 0, duration: 0.26, ease: 'power2.inOut' }, 0.38)
       } else if (activeLayer) {
-        // blade-aperture: mechanical 8-blade camera iris opening around click origin
-        const bg = activeLayer.querySelector<SVGRectElement>('[data-iris-bg]')
-        const irisGroup = activeLayer.querySelector<SVGGElement>('[data-iris-group]')
-        const blades = activeLayer.querySelectorAll<SVGElement>('[data-iris-blade]')
-        const flare = activeLayer.querySelector<SVGCircleElement>('[data-iris-flare]')
-        if (irisGroup) irisGroup.setAttribute('transform', `translate(${sx - 720} ${sy - 450})`)
-        tl.fromTo(bg, { opacity: 0 }, { opacity: 0.96, duration: 0.24, ease: 'power2.out' }, 0)
+        const bg = activeLayer.querySelector<SVGRectElement>('[data-bg]')
+        const offset = activeLayer.querySelector<SVGGElement>('[data-iris-offset]')
+        const irisWheel = activeLayer.querySelector<SVGGElement>('[data-anim]')
+        if (offset) offset.setAttribute('transform', `translate(${sx - 720} ${sy - 450})`)
+        tl.fromTo(bg, { opacity: 0 }, { opacity: 0.96, duration: 0.2, ease: 'power2.out' }, 0)
         tl.fromTo(
-          blades,
-          { rotation: -55, scale: 1.35, opacity: 0, transformOrigin: '720px 450px' },
-          { rotation: 0, scale: 1, opacity: 1, duration: 0.34, stagger: 0.02, ease: 'power4.out' },
+          irisWheel,
+          { scale: 0.35, rotation: -55, opacity: 0, transformOrigin: '720px 450px' },
+          { scale: 1, rotation: 0, opacity: 1, duration: 0.3, ease: 'power3.out' },
           0,
         )
-        tl.fromTo(flare, { attr: { r: 24 }, opacity: 0.9 }, { attr: { r: 340 }, opacity: 0, duration: 0.5, ease: 'power2.out' }, 0.08)
-        tl.add(onMidpoint, 0.38)
-        tl.to(blades, { rotation: 60, scale: 1.65, opacity: 0, duration: 0.36, ease: 'power3.in' }, 0.46)
-        tl.to(bg, { opacity: 0, duration: 0.34, ease: 'power2.inOut' }, 0.48)
+        tl.add(onMidpoint, 0.3)
+        tl.to(irisWheel, { scale: 1.75, rotation: 55, opacity: 0, duration: 0.3, ease: 'power2.in' }, 0.34)
+        tl.to(bg, { opacity: 0, duration: 0.26, ease: 'power2.inOut' }, 0.38)
       }
 
       return nextKind
@@ -230,84 +192,89 @@ export const SvgTransitionStage = forwardRef<SvgTransitionHandle>(function SvgTr
     <div
       ref={rootRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[110] hidden items-center justify-center overflow-hidden"
+      className="pointer-events-none fixed inset-0 z-[110] hidden items-center justify-center overflow-hidden will-change-transform"
+      style={{ contain: 'strict', transform: 'translateZ(0)' }}
     >
       <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" className="h-full w-full">
         <defs>
-          <linearGradient id="tx-grad-dark" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="var(--background)" />
-            <stop offset="100%" stopColor="color-mix(in srgb, var(--tx-accent, var(--brand)) 32%, var(--background))" />
-          </linearGradient>
-          <linearGradient id="tx-hex-a" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="color-mix(in srgb, var(--tx-accent, var(--brand)) 24%, var(--background))" />
-            <stop offset="100%" stopColor="var(--background)" />
-          </linearGradient>
-          <linearGradient id="tx-hex-b" x1="100%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="color-mix(in srgb, var(--brand-2) 22%, var(--background))" />
-            <stop offset="100%" stopColor="var(--background)" />
-          </linearGradient>
-          <radialGradient id="tx-glow-core" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="var(--tx-accent, var(--brand))" stopOpacity="0.65" />
-            <stop offset="60%" stopColor="var(--brand-2)" stopOpacity="0.18" />
-            <stop offset="100%" stopColor="var(--background)" stopOpacity="0" />
+          <radialGradient id="tx-bg-radial" cx="50%" cy="50%" r="65%">
+            <stop offset="0%" stopColor="var(--tx-accent, var(--brand))" stopOpacity="0.22" />
+            <stop offset="100%" stopColor="var(--background)" stopOpacity="0.98" />
           </radialGradient>
         </defs>
 
-        {/* 1. Faceted SVG Honeycomb Matrix */}
+        {/* 1. 3-Ring Sculptural Honeycomb (19 hexagons, only 3 animated groups!) */}
         <g data-tx-layer="hex-honeycomb" style={{ display: 'none' }}>
-          {HEX_CELLS.map((cell) => (
-            <g key={cell.id} data-hex>
+          <rect data-bg x="0" y="0" width="1440" height="900" fill="var(--background)" fillOpacity="0.96" />
+          <g data-anim style={{ willChange: 'transform, opacity' }}>
+            {HEX_RING_2.map((c) => (
               <polygon
-                points={cell.outer}
-                fill={cell.alt ? 'url(#tx-hex-a)' : 'url(#tx-hex-b)'}
-                stroke="var(--tx-accent, var(--brand))"
-                strokeOpacity="0.55"
-                strokeWidth="1.6"
-              />
-              <polygon
-                points={cell.inner}
-                fill="none"
+                key={c.id}
+                points={hexPoints(c.cx, c.cy, HEX_R)}
+                fill="var(--background)"
+                fillOpacity="0.92"
                 stroke="var(--brand-2)"
-                strokeOpacity="0.32"
-                strokeWidth="1"
+                strokeOpacity="0.45"
+                strokeWidth="2"
               />
+            ))}
+          </g>
+          <g data-anim style={{ willChange: 'transform, opacity' }}>
+            {HEX_RING_1.map((c) => (
+              <g key={c.id}>
+                <polygon
+                  points={hexPoints(c.cx, c.cy, HEX_R * 0.96)}
+                  fill="var(--tx-accent, var(--brand))"
+                  fillOpacity="0.12"
+                  stroke="var(--tx-accent, var(--brand))"
+                  strokeOpacity="0.7"
+                  strokeWidth="2.2"
+                />
+                <polygon
+                  points={hexPoints(c.cx, c.cy, HEX_R * 0.56)}
+                  fill="none"
+                  stroke="var(--brand-2)"
+                  strokeOpacity="0.35"
+                  strokeWidth="1.2"
+                />
+              </g>
+            ))}
+          </g>
+          <g data-anim style={{ willChange: 'transform, opacity' }}>
+            {HEX_RING_0.map((c) => (
               <polygon
-                points={cell.core}
+                key={c.id}
+                points={hexPoints(c.cx, c.cy, HEX_R * 0.94)}
                 fill="var(--tx-accent, var(--brand))"
-                fillOpacity={cell.alt ? '0.28' : '0.14'}
+                fillOpacity="0.22"
+                stroke="var(--tx-accent, var(--brand))"
+                strokeWidth="2.8"
               />
-            </g>
-          ))}
+            ))}
+          </g>
         </g>
 
-        {/* 2. Origami Diamond Kaleidoscope */}
+        {/* 2. Origami Diamond Kaleidoscope (only 3 animated groups!) */}
         <g data-tx-layer="origami-prism" style={{ display: 'none' }}>
-          <rect data-origami-bg x="0" y="0" width="1440" height="900" fill="url(#tx-grad-dark)" />
-          <circle cx="720" cy="450" r="420" fill="url(#tx-glow-core)" />
-          <g data-origami-facet>
-            <polygon points="720,10 1160,450 720,890 280,450" fill="url(#tx-hex-b)" fillOpacity="0.88" stroke="var(--brand-2)" strokeWidth="2.4" />
+          <rect data-bg x="0" y="0" width="1440" height="900" fill="url(#tx-bg-radial)" />
+          <g data-anim style={{ willChange: 'transform, opacity' }}>
+            <polygon points="720,20 1150,450 720,880 290,450" fill="var(--background)" fillOpacity="0.82" stroke="var(--brand-2)" strokeWidth="2.6" />
           </g>
-          <g data-origami-facet>
-            <polygon points="720,90 1080,450 720,810 360,450" fill="url(#tx-hex-a)" fillOpacity="0.92" stroke="var(--tx-accent, var(--brand))" strokeWidth="2.2" />
+          <g data-anim style={{ willChange: 'transform, opacity' }}>
+            <polygon points="720,115 1055,450 720,785 385,450" fill="var(--tx-accent, var(--brand))" fillOpacity="0.16" stroke="var(--tx-accent, var(--brand))" strokeWidth="2.4" />
           </g>
-          <g data-origami-facet>
-            <rect x="495" y="225" width="450" height="450" rx="14" transform="rotate(45 720 450)" fill="none" stroke="var(--tx-accent, var(--brand))" strokeOpacity="0.7" strokeWidth="1.6" />
+          <g data-anim style={{ willChange: 'transform, opacity' }}>
+            <rect x="520" y="250" width="400" height="400" rx="16" transform="rotate(45 720 450)" fill="none" stroke="#ffffff" strokeOpacity="0.55" strokeWidth="1.6" />
+            <polygon points="720,260 910,450 720,640 530,450" fill="none" stroke="var(--tx-accent, var(--brand))" strokeWidth="2" />
           </g>
-          <g data-origami-facet>
-            <polygon points="720,230 940,450 720,670 500,450" fill="none" stroke="#ffffff" strokeOpacity="0.45" strokeWidth="1.5" />
-          </g>
-          <path data-origami-draw d="M120 450 L720 80 L1320 450 L720 820 Z" fill="none" stroke="var(--tx-accent, var(--brand))" strokeWidth="1.4" strokeOpacity="0.65" />
-          <path data-origami-draw d="M0 120 L1440 780 M1440 120 L0 780" fill="none" stroke="var(--brand-2)" strokeWidth="1.2" strokeOpacity="0.45" />
         </g>
 
-        {/* 3. Sacred-Geometry Cyber Astrolabe Compass */}
+        {/* 3. Sacred-Geometry Cyber Astrolabe (only 3 animated groups!) */}
         <g data-tx-layer="cyber-compass" style={{ display: 'none' }}>
-          <rect data-compass-bg x="0" y="0" width="1440" height="900" fill="url(#tx-grad-dark)" />
-          <circle cx="720" cy="450" r="360" fill="url(#tx-glow-core)" />
-
-          <g data-compass-bezel fill="none" stroke="var(--tx-accent, var(--brand))">
-            <circle cx="720" cy="450" r="315" strokeWidth="2.2" strokeOpacity="0.75" />
-            <circle cx="720" cy="450" r="278" strokeWidth="1.2" strokeOpacity="0.45" strokeDasharray="10 8" />
+          <rect data-bg x="0" y="0" width="1440" height="900" fill="url(#tx-bg-radial)" />
+          <g data-anim fill="none" stroke="var(--tx-accent, var(--brand))" style={{ willChange: 'transform, opacity' }}>
+            <circle cx="720" cy="450" r="315" strokeWidth="2.4" strokeOpacity="0.8" />
+            <circle cx="720" cy="450" r="278" strokeWidth="1.2" strokeOpacity="0.45" strokeDasharray="12 10" />
             {COMPASS_TICKS.map((tk) => (
               <line
                 key={tk.i}
@@ -315,52 +282,49 @@ export const SvgTransitionStage = forwardRef<SvgTransitionHandle>(function SvgTr
                 y1={tk.y1}
                 x2={tk.x2}
                 y2={tk.y2}
-                strokeWidth={tk.major ? 2.4 : 1.1}
+                strokeWidth={tk.major ? 2.4 : 1.2}
                 strokeOpacity={tk.major ? 0.9 : 0.45}
               />
             ))}
           </g>
-
-          <g data-compass-inner fill="none" stroke="var(--brand-2)">
+          <g data-anim fill="none" stroke="var(--brand-2)" style={{ willChange: 'transform, opacity' }}>
             <circle cx="720" cy="450" r="205" strokeWidth="3" strokeDasharray="64 20 14 20" />
             <polygon points={hexPoints(720, 450, 178)} strokeWidth="2" strokeOpacity="0.85" />
-            <polygon points={hexPoints(720, 450, 178)} transform="rotate(30 720 450)" stroke="var(--tx-accent, var(--brand))" strokeWidth="1.6" strokeOpacity="0.7" />
+            <polygon points={hexPoints(720, 450, 178)} transform="rotate(30 720 450)" stroke="var(--tx-accent, var(--brand))" strokeWidth="1.6" />
           </g>
-
-          {/* 4-point cardinal needle star */}
-          <g data-compass-star fill="var(--tx-accent, var(--brand))" fillOpacity="0.9">
+          <g data-anim fill="var(--tx-accent, var(--brand))" fillOpacity="0.9" style={{ willChange: 'transform, opacity' }}>
             <polygon points="720,305 742,428 865,450 742,472 720,595 698,472 575,450 698,428" />
             <circle cx="720" cy="450" r="22" fill="var(--background)" stroke="#ffffff" strokeWidth="2" />
           </g>
         </g>
 
-        {/* 4. 8-Blade Precision Camera Iris Shutter */}
+        {/* 4. 8-Blade Camera Iris (1 single animated GPU wheel transform!) */}
         <g data-tx-layer="blade-aperture" style={{ display: 'none' }}>
-          <rect data-iris-bg x="0" y="0" width="1440" height="900" fill="url(#tx-grad-dark)" />
-          <g data-iris-group>
-            <circle data-iris-flare cx="720" cy="450" r="40" fill="url(#tx-glow-core)" />
-            {IRIS_BLADES.map((b) => (
-              <path
-                key={b.i}
-                data-iris-blade
-                transform={`rotate(${b.angle} 720 450)`}
-                d="M720,450 L720,-220 L1280,-220 L920,360 Z"
-                fill={b.i % 2 === 0 ? 'url(#tx-hex-a)' : 'url(#tx-hex-b)'}
-                fillOpacity="0.92"
-                stroke="var(--tx-accent, var(--brand))"
-                strokeOpacity="0.65"
-                strokeWidth="2"
-              />
-            ))}
-            <circle cx="720" cy="450" r="145" fill="none" stroke="var(--tx-accent, var(--brand))" strokeWidth="2" strokeOpacity="0.6" />
+          <rect data-bg x="0" y="0" width="1440" height="900" fill="url(#tx-bg-radial)" />
+          <g data-iris-offset>
+            <g data-anim style={{ willChange: 'transform, opacity' }}>
+              {IRIS_BLADES.map((angle, i) => (
+                <path
+                  key={angle}
+                  transform={`rotate(${angle} 720 450)`}
+                  d="M720,450 L720,-220 L1280,-220 L920,360 Z"
+                  fill={i % 2 === 0 ? 'var(--background)' : 'var(--tx-accent, var(--brand))'}
+                  fillOpacity={i % 2 === 0 ? '0.94' : '0.2'}
+                  stroke="var(--tx-accent, var(--brand))"
+                  strokeOpacity="0.65"
+                  strokeWidth="2"
+                />
+              ))}
+              <circle cx="720" cy="450" r="145" fill="none" stroke="var(--tx-accent, var(--brand))" strokeWidth="2.4" />
+            </g>
           </g>
         </g>
       </svg>
 
-      {/* Center locked-on emblem badge */}
+      {/* Fast opaque glass badge (no mid-transition backdrop-filter re-blur!) */}
       <span
         ref={labelRef}
-        className="glass-surface absolute z-20 rounded-full border border-[var(--tx-accent,var(--brand))]/60 px-7 py-2.5 font-mono text-xs font-semibold tracking-[0.26em] text-foreground opacity-0 shadow-2xl sm:text-sm"
+        className="absolute z-20 rounded-full border border-[var(--tx-accent,var(--brand))]/65 bg-card/95 px-7 py-2.5 font-mono text-xs font-semibold tracking-[0.26em] text-foreground opacity-0 shadow-2xl sm:text-sm"
       >
         // WARPING
       </span>
