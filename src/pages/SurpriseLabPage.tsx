@@ -3,6 +3,7 @@ import { gsap } from 'gsap'
 import { Flame, Orbit, RotateCcw, Sparkles, Trophy, Waves } from 'lucide-react'
 import { GlassCard, MagneticButton, SectionHeader, ThemeOrbPicker } from '@/components/ui/MotionPrimitives'
 import { PlaygroundSection } from '@/components/portfolio/PlaygroundSection'
+import { PatternShowcase } from '@/components/portfolio/PatternShowcase'
 import { getThemeMeta } from '@/data/themes'
 import { useSurprise } from '@/motion/SurpriseProvider'
 import { CLICK_EFFECTS, prefersReducedMotion, THEME_TRANSITIONS } from '@/motion/surpriseEngine'
@@ -328,6 +329,9 @@ export function SurpriseLabPage() {
           </GlassCard>
         </div>
       </section>
+
+      {/* Bite-sized interactive Design × Code breakdowns */}
+      <PatternShowcase />
 
       {/* Reuse existing interactive motion cards & theme studio */}
       <PlaygroundSection />
