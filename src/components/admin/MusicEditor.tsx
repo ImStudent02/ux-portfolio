@@ -290,6 +290,7 @@ export function MusicEditor() {
                       <span className="font-mono text-xs text-muted-foreground">
                         #{idx + 1} · {meta.label}
                         {track.sizeBytes ? ` (${formatBytes(track.sizeBytes)})` : ''}
+                        {' · '}▲ {track.votes ?? 0} votes
                       </span>
                     </div>
 

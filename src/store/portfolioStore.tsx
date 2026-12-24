@@ -24,7 +24,20 @@ import type {
 } from '@/types/portfolio'
 
 const STORAGE_KEY = 'ux_portfolio_data_v1'
+const VOTED_TRACKS_KEY = 'ux_portfolio_music_voted_v1'
 const MAX_HISTORY = 15
+
+// Load the list of track IDs this browser has already upvoted (prevents duplicate votes)
+function loadVotedTrackIds(): string[] {
+  if (typeof window === 'undefined') return []
+  try {
+    const raw = window.localStorage.getItem(VOTED_TRACKS_KEY)
+    const parsed = raw ? JSON.parse(raw) : []
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : []
+  } catch {
+    return []
+  }
+}
 
 // Safely load saved portfolio from localStorage, falling back to default data
 function loadInitialData(): PortfolioData {
@@ -98,6 +111,8 @@ export interface PortfolioContextValue {
   upsertMusicTrack: (track: MusicTrack) => void
   deleteMusicTrack: (id: string) => void
   moveMusicTrack: (id: string, delta: -1 | 1) => void
+  votedTrackIds: string[]
+  upvoteMusicTrack: (id: string) => boolean
   toggleSection: (id: SectionId) => void
   moveSection: (id: SectionId, delta: -1 | 1) => void
   importJson: (jsonText: string) => { ok: boolean; error?: string }
@@ -111,6 +126,16 @@ const PortfolioContext = createContext<PortfolioContextValue | null>(null)
 export function PortfolioProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<PortfolioData>(loadInitialData)
   const [history, setHistory] = useState<PortfolioData[]>([])
+  const [votedTrackIds, setVotedTrackIds] = useState<string[]>(loadVotedTrackIds)
+
+  // Persist browser upvote history separately (no downvotes, one upvote per track per browser)
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(VOTED_TRACKS_KEY, JSON.stringify(votedTrackIds))
+    } catch {
+      // Ignore storage errors gracefully
+    }
+  }, [votedTrackIds])
 
   // Persist every change to localStorage so edits survive refreshes
   useEffect(() => {
@@ -302,6 +327,20 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
     [commit],
   )
 
+  // Upvote-only action: increments track votes once per browser (never decrements/downvotes)
+  const upvoteMusicTrack = useCallback(
+    (id: string): boolean => {
+      if (votedTrackIds.includes(id)) return false
+      setVotedTrackIds((prev) => (prev.includes(id) ? prev : [...prev, id]))
+      commit((prev) => ({
+        ...prev,
+        music: prev.music.map((t) => (t.id === id ? { ...t, votes: (t.votes ?? 0) + 1 } : t)),
+      }))
+      return true
+    },
+    [commit, votedTrackIds],
+  )
+
   const toggleSection = useCallback(
     (id: SectionId) => {
       commit((prev) => ({
@@ -387,6 +426,8 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
       upsertMusicTrack,
       deleteMusicTrack,
       moveMusicTrack,
+      votedTrackIds,
+      upvoteMusicTrack,
       toggleSection,
       moveSection,
       importJson,
@@ -413,6 +454,8 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
       upsertMusicTrack,
       deleteMusicTrack,
       moveMusicTrack,
+      votedTrackIds,
+      upvoteMusicTrack,
       toggleSection,
       moveSection,
       importJson,
