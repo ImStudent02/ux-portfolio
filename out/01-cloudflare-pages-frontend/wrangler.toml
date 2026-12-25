@@ -1,0 +1,6 @@
+# Static Cloudflare Pages configuration (ready to deploy immediately).
+# When you want D1 SQLite backend too, see ../02-cloudflare-functions-d1-backend/COMMANDS.md.
+
+name = "ux-portfolio"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "dist"

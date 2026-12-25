@@ -1,0 +1,15 @@
+{
+  "name": "ux-portfolio-auth-server",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node server/auth-server.mjs"
+  },
+  "dependencies": {
+    "nodemailer": "^11.1.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

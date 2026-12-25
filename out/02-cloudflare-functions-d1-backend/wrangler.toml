@@ -1,0 +1,17 @@
+# Starter Cloudflare Pages + D1 (SQLite) configuration.
+# Replace <YOUR_D1_DATABASE_ID> after running:
+#   npx wrangler d1 create ux-portfolio-db
+
+name = "ux-portfolio"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "dist"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ux-portfolio-db"
+database_id = "<YOUR_D1_DATABASE_ID>"
+
+# Optional: uncomment after creating an R2 bucket for uploaded images/files
+# [[r2_buckets]]
+# binding = "MEDIA"
+# bucket_name = "ux-portfolio-media"
