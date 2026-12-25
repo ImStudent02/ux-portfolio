@@ -106,6 +106,7 @@ export function MyMusicSection({ onOpenAdmin, headingTag = 'h2' }: MyMusicSectio
   const [visualizerOn, setVisualizerOn] = useState(true)
   const [eqOpen, setEqOpen] = useState(false)
   const [eqSettings, setEqSettings] = useState<EqSettings>(() => loadEqSettings())
+  const eqFeatureEnabled = data.motion.equalizerEnabled === true
 
   // Track playback states shared seamlessly across native <audio> & YouTube IFrame API
   const [uploadSrc, setUploadSrc] = useState<string | null>(null)
@@ -282,7 +283,8 @@ export function MyMusicSection({ onOpenAdmin, headingTag = 'h2' }: MyMusicSectio
 
   const handleCloseEq = () => setEqOpen(false)
 
-  // Persist EQ curve & apply smoothly to same-origin uploaded audio DSP graph
+  // Persist EQ curve & apply smoothly to same-origin uploaded audio DSP graph.
+  // When Admin disables the EQ feature, force-bypass the filters so playback stays pure flat.
   useEffect(() => {
     saveEqSettings(eqSettings)
     if (canAnalyseAudio && audioElement) {
@@ -290,9 +292,9 @@ export function MyMusicSection({ onOpenAdmin, headingTag = 'h2' }: MyMusicSectio
       if (graph && isPlaying && graph.ctx.state === 'suspended') {
         graph.ctx.resume().catch(() => {})
       }
-      applyEqToAudioElement(audioElement, eqSettings)
+      applyEqToAudioElement(audioElement, eqFeatureEnabled ? eqSettings : { ...eqSettings, enabled: false })
     }
-  }, [audioElement, canAnalyseAudio, eqSettings, isPlaying])
+  }, [audioElement, canAnalyseAudio, eqFeatureEnabled, eqSettings, isPlaying])
 
   // Sync volume & mute to both native <audio> and active YouTube player
   useEffect(() => {
@@ -629,7 +631,7 @@ export function MyMusicSection({ onOpenAdmin, headingTag = 'h2' }: MyMusicSectio
           if (graph && graph.ctx.state === 'suspended') {
             await graph.ctx.resume()
           }
-          applyEqToAudioElement(el, eqSettings)
+          applyEqToAudioElement(el, eqFeatureEnabled ? eqSettings : { ...eqSettings, enabled: false })
         }
         await el.play()
         setIsPlaying(true)
@@ -1179,32 +1181,34 @@ export function MyMusicSection({ onOpenAdmin, headingTag = 'h2' }: MyMusicSectio
                         <span className="hidden sm:inline">{hasUpvotedActive ? 'Voted' : 'Upvote'}</span>
                       </button>
 
-                      <button
-                        type="button"
-                        onClick={() => setEqOpen(true)}
-                        aria-haspopup="dialog"
-                        aria-expanded={eqOpen}
-                        aria-label={`Open equalizer (${eqSettings.enabled ? getPresetLabel(eqSettings.presetId) : 'Bypassed'})`}
-                        title="Open 8-Band Water-Glass Equalizer"
-                        className={cn(
-                          'press-feedback inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors',
-                          eqSettings.enabled && eqSettings.presetId !== 'flat'
-                            ? 'border-[var(--brand)]/65 bg-[var(--brand)]/16 text-foreground'
-                            : 'border-border bg-secondary/55 text-foreground hover:border-[var(--brand)]',
-                        )}
-                      >
-                        <SlidersHorizontal
-                          className="h-3.5 w-3.5"
-                          style={{ color: eqSettings.enabled && eqSettings.presetId !== 'flat' ? activeAccent : undefined }}
-                          aria-hidden="true"
-                        />
-                        <span>EQ</span>
-                        {eqSettings.enabled && eqSettings.presetId !== 'flat' && (
-                          <span className="hidden font-mono text-[10px] text-muted-foreground sm:inline">
-                            · {getPresetLabel(eqSettings.presetId)}
-                          </span>
-                        )}
-                      </button>
+                      {eqFeatureEnabled && (
+                        <button
+                          type="button"
+                          onClick={() => setEqOpen(true)}
+                          aria-haspopup="dialog"
+                          aria-expanded={eqOpen}
+                          aria-label={`Open equalizer (${eqSettings.enabled ? getPresetLabel(eqSettings.presetId) : 'Bypassed'})`}
+                          title="Open 8-Band Water-Glass Equalizer"
+                          className={cn(
+                            'press-feedback inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors',
+                            eqSettings.enabled && eqSettings.presetId !== 'flat'
+                              ? 'border-[var(--brand)]/65 bg-[var(--brand)]/16 text-foreground'
+                              : 'border-border bg-secondary/55 text-foreground hover:border-[var(--brand)]',
+                          )}
+                        >
+                          <SlidersHorizontal
+                            className="h-3.5 w-3.5"
+                            style={{ color: eqSettings.enabled && eqSettings.presetId !== 'flat' ? activeAccent : undefined }}
+                            aria-hidden="true"
+                          />
+                          <span>EQ</span>
+                          {eqSettings.enabled && eqSettings.presetId !== 'flat' && (
+                            <span className="hidden font-mono text-[10px] text-muted-foreground sm:inline">
+                              · {getPresetLabel(eqSettings.presetId)}
+                            </span>
+                          )}
+                        </button>
+                      )}
 
                       <button
                         type="button"
@@ -1741,17 +1745,19 @@ export function MyMusicSection({ onOpenAdmin, headingTag = 'h2' }: MyMusicSectio
         )}
       </div>
 
-      {/* Water-Glass 8-Band Equalizer Sheet (mounted lazily when opened) */}
-      <EqualizerSheet
-        open={eqOpen}
-        onClose={handleCloseEq}
-        settings={eqSettings}
-        onChange={setEqSettings}
-        accentHex={activeAccent}
-        isDarkTheme={isDarkTheme}
-        liveDspActive={canAnalyseAudio}
-        trackTitle={activeDisplay?.title}
-      />
+      {/* Water-Glass 8-Band Equalizer Sheet (mounted lazily when Admin enables EQ & user opens it) */}
+      {eqFeatureEnabled && (
+        <EqualizerSheet
+          open={eqOpen}
+          onClose={handleCloseEq}
+          settings={eqSettings}
+          onChange={setEqSettings}
+          accentHex={activeAccent}
+          isDarkTheme={isDarkTheme}
+          liveDspActive={canAnalyseAudio}
+          trackTitle={activeDisplay?.title}
+        />
+      )}
     </section>
   )
 }

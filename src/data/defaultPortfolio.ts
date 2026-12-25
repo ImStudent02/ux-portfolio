@@ -254,5 +254,6 @@ export const DEFAULT_PORTFOLIO: PortfolioData = {
     scrollReveals: true,
     threeStage: true,
     animateThemeSwitch: true,
+    equalizerEnabled: false,
   },
 }
