@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { ArrowUpRight, LayoutGrid, List, Plus, Search } from 'lucide-react'
-import { GlassCard, SectionHeader, SurpriseReveal } from '@/components/ui/MotionPrimitives'
+import { EditorialPlate, EditorialRule } from '@/components/ui/EditorialChoreography'
+import { GlassCard, SectionHeader } from '@/components/ui/MotionPrimitives'
 import { usePortfolio } from '@/store/portfolioStore'
 import type { ProjectItem } from '@/types/portfolio'
 import { cn } from '@/lib/utils'
@@ -119,6 +120,14 @@ export function WorkPage({ onOpenProject, onOpenAdmin }: WorkPageProps) {
           ))}
         </div>
 
+        {/* Editorial hairline divider between filter controls & exhibition plate grid */}
+        <EditorialRule
+          index="ARCHIVE"
+          label={`${filtered.length} ${filtered.length === 1 ? 'Plate' : 'Plates'}`}
+          caption={category === 'All' ? 'All Disciplines' : category}
+          className="mb-8"
+        />
+
         {/* Results */}
         {filtered.length === 0 ? (
           <div className="glass-surface rounded-3xl p-14 text-center text-muted-foreground">
@@ -127,7 +136,7 @@ export function WorkPage({ onOpenProject, onOpenAdmin }: WorkPageProps) {
         ) : mode === 'grid' ? (
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             {filtered.map((project, idx) => (
-              <SurpriseReveal key={project.id} delay={Math.min(idx * 0.05, 0.25)}>
+              <EditorialPlate key={project.id} delay={Math.min(idx * 0.06, 0.24)}>
                 <GlassCard interactive className="group h-full">
                   <button
                     type="button"
@@ -180,7 +189,7 @@ export function WorkPage({ onOpenProject, onOpenAdmin }: WorkPageProps) {
                     </div>
                   </button>
                 </GlassCard>
-              </SurpriseReveal>
+              </EditorialPlate>
             ))}
           </div>
         ) : (

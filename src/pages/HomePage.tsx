@@ -2,7 +2,8 @@ import { ArrowUpRight, Compass, FolderKanban, Gamepad2, Mail, Sparkles } from 'l
 import { synthFx } from '@/audio/synthFx'
 import { HeroSection } from '@/components/portfolio/HeroSection'
 import { OrbCatcherGame } from '@/components/game/OrbCatcherGame'
-import { SectionHeader, SurpriseReveal } from '@/components/ui/MotionPrimitives'
+import { EditorialFolioRail, EditorialPlate, EditorialRule } from '@/components/ui/EditorialChoreography'
+import { SectionHeader } from '@/components/ui/MotionPrimitives'
 import type { RouteName } from '@/router/useHashRoute'
 import { usePortfolio } from '@/store/portfolioStore'
 import type { ProjectItem } from '@/types/portfolio'
@@ -78,8 +79,12 @@ export function HomePage({ onNavigate, onOpenProject }: HomePageProps) {
     <div>
       <HeroSection onOpenAdmin={() => onNavigate({ name: 'admin' })} />
 
-      <div className="mx-auto max-w-6xl px-4 sm:px-8">
-        <div className="section-divider" aria-hidden="true" />
+      <EditorialFolioRail
+        items={['Interaction Craft', 'Design Systems', 'Motion Direction', 'Spatial 3D', 'Sound Design', 'Open Architecture']}
+      />
+
+      <div className="mx-auto max-w-6xl px-4 pt-14 sm:px-8">
+        <EditorialRule index="FOLIO 01" label="World Navigation" caption="4 Interactive Rooms" />
       </div>
 
       {/* Level-Select World Map connected by animated SVG path */}
@@ -115,7 +120,7 @@ export function HomePage({ onNavigate, onOpenProject }: HomePageProps) {
               {LEVELS.map((level, idx) => {
                 const Icon = level.icon
                 return (
-                  <SurpriseReveal
+                  <EditorialPlate
                     key={level.route}
                     delay={idx * 0.06}
                     className={idx % 2 === 1 ? 'lg:translate-y-8' : ''}
@@ -185,7 +190,7 @@ export function HomePage({ onNavigate, onOpenProject }: HomePageProps) {
                         </span>
                       </div>
                     </button>
-                  </SurpriseReveal>
+                  </EditorialPlate>
                 )
               })}
             </div>
@@ -194,7 +199,7 @@ export function HomePage({ onNavigate, onOpenProject }: HomePageProps) {
       </section>
 
       <div className="mx-auto max-w-6xl px-4 sm:px-8">
-        <div className="section-divider" aria-hidden="true" />
+        <EditorialRule index="FOLIO 02" label="Interactive Play" caption="60fps Canvas Arena" />
       </div>
 
       {/* Playable Arcade Mini-Game directly on Home! */}
@@ -212,7 +217,7 @@ export function HomePage({ onNavigate, onOpenProject }: HomePageProps) {
       </section>
 
       <div className="mx-auto max-w-6xl px-4 sm:px-8">
-        <div className="section-divider" aria-hidden="true" />
+        <EditorialRule index="FOLIO 03" label="Featured Dossiers" caption={`${featured.length} Selected Cases`} />
       </div>
 
       {/* Full-bleed asymmetric Featured Quest Strips (no boxy card grid!) */}
@@ -238,7 +243,7 @@ export function HomePage({ onNavigate, onOpenProject }: HomePageProps) {
 
             <div className="space-y-6">
               {featured.map((project, idx) => (
-                <SurpriseReveal key={project.id} delay={idx * 0.06}>
+                <EditorialPlate key={project.id} delay={idx * 0.07}>
                   <button
                     type="button"
                     onMouseEnter={() => synthFx.hover()}
@@ -290,7 +295,7 @@ export function HomePage({ onNavigate, onOpenProject }: HomePageProps) {
                       </span>
                     </div>
                   </button>
-                </SurpriseReveal>
+                </EditorialPlate>
               ))}
             </div>
           </div>

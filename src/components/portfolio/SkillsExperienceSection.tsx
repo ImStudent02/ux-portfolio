@@ -3,6 +3,7 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
 import { ArrowUpRight, Check, Copy, Mail, MapPin, Settings2 } from 'lucide-react'
+import { EditorialRule } from '@/components/ui/EditorialChoreography'
 import { GlassCard, MagneticButton, SectionHeader, SurpriseReveal, ThemeOrbPicker } from '@/components/ui/MotionPrimitives'
 import { useSurprise } from '@/motion/SurpriseProvider'
 import { prefersReducedMotion } from '@/motion/surpriseEngine'
@@ -103,6 +104,7 @@ export function SkillsSection() {
       )}
 
       <div className="mx-auto max-w-6xl">
+        <EditorialRule index="SPEC" label="Skill Matrix" caption={`${data.skills.length} Disciplines`} className="mb-8" />
         <SectionHeader
           index="03"
           eyebrow="Capabilities"
@@ -200,6 +202,9 @@ export function ExperienceSection() {
 
   return (
     <section id="experience" className="relative px-4 py-20 sm:px-8 sm:py-28">
+      <div className="mx-auto mb-10 max-w-6xl">
+        <EditorialRule index="TIMELINE" label="Career Monograph" caption={`${data.experience.length} Chapters`} />
+      </div>
       <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-12 lg:gap-12">
         {/* Sticky left chapter column */}
         <div className="lg:col-span-4">
@@ -309,6 +314,7 @@ export function AboutSection() {
   return (
     <section id="about" className="relative px-4 py-20 sm:px-8 sm:py-28">
       <div className="mx-auto max-w-6xl">
+        <EditorialRule index="CODEX" label="Manifesto & Principles" caption={data.profile.location} className="mb-8" />
         <SectionHeader
           index="05"
           eyebrow="About & Ethos"

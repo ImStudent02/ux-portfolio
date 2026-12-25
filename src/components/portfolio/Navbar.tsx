@@ -39,7 +39,7 @@ export function Navbar({ activeRoute, onNavigate }: NavbarProps) {
 
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6 sm:pt-4">
-      <div className="glass-surface liquid-rim pointer-events-auto mx-auto flex max-w-6xl items-center justify-between gap-2 rounded-full px-3 py-2 sm:px-4">
+      <div className="glass-surface liquid-rim pointer-events-auto mx-auto flex max-w-6xl items-center justify-between gap-2 rounded-full bg-background/88 px-3 py-2 sm:px-4">
         {/* Brand monogram */}
         <button
           type="button"

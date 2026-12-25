@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ArrowUpRight, Flame, Heart, Rocket, Sparkles } from 'lucide-react'
 import { ContactFooter } from '@/components/portfolio/SkillsExperienceSection'
+import { EditorialRule } from '@/components/ui/EditorialChoreography'
 import { GlassCard, SectionHeader } from '@/components/ui/MotionPrimitives'
 import { useSurprise } from '@/motion/SurpriseProvider'
 import { usePortfolio } from '@/store/portfolioStore'
@@ -53,6 +54,8 @@ export function ContactPage({ onOpenAdmin }: { onOpenAdmin: () => void }) {
             description="Drop an instant reaction below — no forms required — or reach out directly to collaborate."
           />
 
+          <EditorialRule index="SIGNAL 01" label="Public Reactions" caption="Local Feedback Wall" />
+
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             {REACTIONS.map((r) => {
               const Icon = r.icon
@@ -75,6 +78,8 @@ export function ContactPage({ onOpenAdmin }: { onOpenAdmin: () => void }) {
               )
             })}
           </div>
+
+          <EditorialRule index="CHANNELS" label="External Links" caption={`${data.profile.socials.length} Profiles`} />
 
           <div className="flex flex-wrap gap-2.5">
             {data.profile.socials.map((s) => (

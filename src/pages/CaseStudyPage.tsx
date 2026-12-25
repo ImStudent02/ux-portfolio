@@ -1,8 +1,9 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
-import { ArrowLeft, ArrowRight, Code2, ExternalLink, Sparkles } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Code2, ExternalLink, Maximize2, Sparkles, X } from 'lucide-react'
+import { EditorialRule, MaskedLine } from '@/components/ui/EditorialChoreography'
 import { GlassCard, MagneticButton } from '@/components/ui/MotionPrimitives'
 import { prefersReducedMotion } from '@/motion/surpriseEngine'
 import type { ProjectItem } from '@/types/portfolio'
@@ -24,10 +25,38 @@ type ChapterKey = 'problem' | 'approach' | 'outcome'
 // interactive phase switcher, word-scrubbed outcome highlight, and portal footer nav.
 export function CaseStudyPage({ project, projects, onBack, onOpenProject }: CaseStudyPageProps) {
   const [activePhase, setActivePhase] = useState<ChapterKey>('problem')
+  const [inspectOpen, setInspectOpen] = useState(false)
+  const [inspectOrigin, setInspectOrigin] = useState<{ x: number; y: number }>({ x: 0, y: 0 })
   const pageRef = useRef<HTMLDivElement>(null)
   const heroArtRef = useRef<HTMLDivElement>(null)
   const outcomeRef = useRef<HTMLParagraphElement>(null)
   const phaseCardRef = useRef<HTMLDivElement>(null)
+  const lightboxImgRef = useRef<HTMLImageElement>(null)
+  const lightboxCloseRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (!inspectOpen) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    lightboxCloseRef.current?.focus()
+    if (lightboxImgRef.current && !prefersReducedMotion()) {
+      const originX = inspectOrigin.x - window.innerWidth / 2
+      const originY = inspectOrigin.y - window.innerHeight / 2
+      gsap.fromTo(
+        lightboxImgRef.current,
+        { opacity: 0.25, scale: 0.72, x: originX * 0.25, y: originY * 0.25 },
+        { opacity: 1, scale: 1, x: 0, y: 0, duration: 0.45, ease: 'expo.out', clearProps: 'transform' },
+      )
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setInspectOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [inspectOpen, inspectOrigin.x, inspectOrigin.y])
 
   const currentIdx = projects.findIndex((p) => p.id === project.id)
   const prevProject = projects.length > 1 ? projects[(currentIdx - 1 + projects.length) % projects.length] : null
@@ -109,9 +138,9 @@ export function CaseStudyPage({ project, projects, onBack, onOpenProject }: Case
           </span>
         </div>
 
-        {/* Full-bleed editorial visual hero with real photography & parallax depth */}
+        {/* Full-bleed editorial visual hero with real photography, parallax depth & optical inspect trigger */}
         <div
-          className="liquid-rim relative flex min-h-[340px] items-end overflow-hidden rounded-[2rem] border border-white/15 p-8 shadow-2xl sm:min-h-[460px] sm:p-14 md:p-16"
+          className="liquid-rim group relative flex min-h-[340px] items-end overflow-hidden rounded-[2rem] border border-white/15 p-8 shadow-2xl sm:min-h-[460px] sm:p-14 md:p-16"
           style={{
             background: `linear-gradient(135deg, ${project.accentFrom} 0%, ${project.accentTo} 100%)`,
           }}
@@ -147,6 +176,21 @@ export function CaseStudyPage({ project, projects, onBack, onOpenProject }: Case
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/28 to-black/15"
           />
+
+          {project.coverImage && (
+            <button
+              type="button"
+              onClick={(e) => {
+                setInspectOrigin({ x: e.clientX, y: e.clientY })
+                setInspectOpen(true)
+              }}
+              aria-label={`Inspect full artwork for ${project.title}`}
+              className="press-feedback absolute top-5 right-5 z-20 inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-white/30 bg-black/45 px-3.5 font-mono text-[10px] font-semibold tracking-wider uppercase text-white backdrop-blur-md transition-colors hover:bg-black/70"
+            >
+              <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">Inspect</span>
+            </button>
+          )}
 
           <div className="relative z-10 max-w-4xl">
             <span className="inline-flex items-center gap-2 rounded-full bg-black/40 px-3.5 py-1 font-mono text-xs font-medium tracking-wider uppercase text-white backdrop-blur-md">
@@ -273,32 +317,41 @@ export function CaseStudyPage({ project, projects, onBack, onOpenProject }: Case
             </GlassCard>
 
             {/* Full stacked editorial chapters */}
-            <div className="space-y-8">
-              <div className="border-t border-border pt-8">
-                <span className="font-editorial text-gradient-brand text-5xl italic">
-                  01
-                </span>
-                <h2 className="mt-2 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+            <div className="space-y-12">
+              <div className="space-y-4">
+                <EditorialRule index="CH 01" label="The Challenge" caption={project.year} />
+                <MaskedLine>
+                  <span className="font-editorial text-gradient-brand inline-block text-5xl italic">
+                    01
+                  </span>
+                </MaskedLine>
+                <h2 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
                   The Challenge
                 </h2>
-                <p className="mt-3 text-base leading-relaxed text-muted-foreground sm:text-lg">{project.problem}</p>
+                <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">{project.problem}</p>
               </div>
 
-              <div className="border-t border-border pt-8">
-                <span className="font-editorial text-gradient-brand text-5xl italic">
-                  02
-                </span>
-                <h2 className="mt-2 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+              <div className="space-y-4">
+                <EditorialRule index="CH 02" label="The Craft & Approach" caption={project.role} />
+                <MaskedLine>
+                  <span className="font-editorial text-gradient-brand inline-block text-5xl italic">
+                    02
+                  </span>
+                </MaskedLine>
+                <h2 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
                   The Craft &amp; Approach
                 </h2>
-                <p className="mt-3 text-base leading-relaxed text-muted-foreground sm:text-lg">{project.approach}</p>
+                <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">{project.approach}</p>
               </div>
 
-              <div className="border-t border-border pt-8">
-                <span className="font-editorial text-gradient-brand text-5xl italic">
-                  03
-                </span>
-                <h2 className="mt-2 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+              <div className="space-y-4">
+                <EditorialRule index="CH 03" label="Measured Outcome" caption={project.category} />
+                <MaskedLine>
+                  <span className="font-editorial text-gradient-brand inline-block text-5xl italic">
+                    03
+                  </span>
+                </MaskedLine>
+                <h2 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
                   Measured Outcome
                 </h2>
                 <p
@@ -357,6 +410,38 @@ export function CaseStudyPage({ project, projects, onBack, onOpenProject }: Case
           </div>
         )}
       </div>
+
+      {/* Optical aperture image inspection lightbox */}
+      {inspectOpen && project.coverImage && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Artwork preview: ${project.title}`}
+          className="fixed inset-0 z-[120] flex items-center justify-center p-4 sm:p-8"
+        >
+          <button
+            type="button"
+            aria-label="Close artwork preview"
+            onClick={() => setInspectOpen(false)}
+            className="fixed inset-0 cursor-pointer bg-black/85 backdrop-blur-md"
+          />
+          <button
+            ref={lightboxCloseRef}
+            type="button"
+            aria-label="Close full artwork"
+            onClick={() => setInspectOpen(false)}
+            className="press-feedback fixed top-5 right-5 z-20 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-black/60 text-white hover:bg-black"
+          >
+            <X className="h-5 w-5" aria-hidden="true" />
+          </button>
+          <img
+            ref={lightboxImgRef}
+            src={project.coverImage}
+            alt={project.title}
+            className="relative z-10 max-h-[86vh] w-auto max-w-[92vw] rounded-2xl border border-white/15 object-contain shadow-2xl will-change-transform"
+          />
+        </div>
+      )}
     </article>
   )
 }

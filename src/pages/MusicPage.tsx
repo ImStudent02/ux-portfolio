@@ -8,32 +8,36 @@ interface MusicPageProps {
 }
 
 // Dedicated #/music Sound Room page entered via the exclusive vinyl-soundwave transition.
-// Hosts the full Admin-managed MyMusicSection player and respects section visibility settings.
+// Hosts the redesigned spatial MyMusicSection listening room and respects section visibility settings.
 export function MusicPage({ onBackHome, onOpenAdmin }: MusicPageProps) {
   const { data } = usePortfolio()
   const isVisible = data.sections.find((s) => s.id === 'music')?.visible !== false
+  const totalVotes = data.music.reduce((sum, t) => sum + (t.votes ?? 0), 0)
 
   return (
-    <div className="relative min-h-[80vh] pt-20 sm:pt-24">
+    <div className="relative min-h-[82vh] pt-20 sm:pt-24">
       {/* Top sound-room utility strip */}
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 pt-4 sm:px-8">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 pt-3 sm:px-8">
         <button
           type="button"
           onClick={(e) => onBackHome({ x: e.clientX, y: e.clientY })}
-          className="press-feedback inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-secondary/70 px-3.5 text-xs font-medium text-foreground hover:border-[var(--brand)]"
+          className="press-feedback inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-secondary/70 px-3.5 text-xs font-medium text-foreground transition-colors hover:border-[var(--brand)]"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Back Home</span>
         </button>
 
-        <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-background/60 px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+        <span className="inline-flex items-center gap-2 rounded-full border border-border bg-background/65 px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground tabular-nums">
           <Disc3 className="h-3.5 w-3.5 vinyl-spin" style={{ color: '#ec4899' }} aria-hidden="true" />
-          <span>Sound Room · {data.music.length} Tracks</span>
+          <span>
+            Sound Room · {data.music.length} Track{data.music.length === 1 ? '' : 's'}
+            {totalVotes > 0 ? ` · ${totalVotes} Vote${totalVotes === 1 ? '' : 's'}` : ''}
+          </span>
         </span>
       </div>
 
       {isVisible ? (
-        <MyMusicSection onOpenAdmin={() => onOpenAdmin()} />
+        <MyMusicSection headingTag="h1" onOpenAdmin={() => onOpenAdmin()} />
       ) : (
         <div className="mx-auto max-w-2xl px-4 py-24 text-center sm:px-8">
           <div className="glass-surface card-luxury space-y-4 rounded-3xl p-8">

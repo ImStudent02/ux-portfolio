@@ -23,7 +23,12 @@ import {
   type SurpriseShape,
   type ThemeTransitionId,
 } from '@/motion/surpriseEngine'
-import { SvgTransitionStage, type SvgTransitionHandle, type SvgTransitionKind } from '@/components/ui/SvgTransitionStage'
+import {
+  SvgTransitionStage,
+  type SvgTransitionHandle,
+  type SvgTransitionKind,
+  type TransitionContext,
+} from '@/components/ui/SvgTransitionStage'
 import { synthFx } from '@/audio/synthFx'
 import { usePortfolio } from '@/store/portfolioStore'
 import type { ThemeId } from '@/types/portfolio'
@@ -57,6 +62,7 @@ export interface SurpriseContextValue {
     accentColor?: string,
     origin?: { x: number; y: number },
     forcedKind?: SvgTransitionKind,
+    context?: TransitionContext,
   ) => void
   notify: (message: string, detail?: string) => void
 }
@@ -419,6 +425,8 @@ export function SurpriseProvider({ children }: { children: ReactNode }) {
           },
           targetMeta.brand,
           point,
+          undefined,
+          'theme',
         )
       } else {
         runProViewTransition(transition, point, () => {
@@ -451,6 +459,7 @@ export function SurpriseProvider({ children }: { children: ReactNode }) {
       accentColor?: string,
       origin?: { x: number; y: number },
       forcedKind?: SvgTransitionKind,
+      context?: TransitionContext,
     ) => {
       const current = motionRef.current
       if (!current.surpriseEnabled || prefersReducedMotion()) {
@@ -459,12 +468,18 @@ export function SurpriseProvider({ children }: { children: ReactNode }) {
       }
       const transition = pickNonRepeating('page-curtain', THEME_TRANSITIONS)
       const point = origin ?? { x: window.innerWidth * 0.5, y: window.innerHeight * 0.5 }
-      if (svgTransRef.current) {
-        svgTransRef.current.play(label, applyRoute, accentColor, point, forcedKind)
-      } else {
+      const playedKind = svgTransRef.current
+        ? svgTransRef.current.play(label, applyRoute, accentColor, point, forcedKind, context)
+        : undefined
+      if (!svgTransRef.current) {
         runProViewTransition(transition, point, applyRoute)
       }
-      const tLabel = forcedKind === 'vinyl-soundwave' ? 'Vinyl Soundwave' : THEME_TRANSITION_LABELS[transition]
+      const tLabel = playedKind
+        ? playedKind
+            .split('-')
+            .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+            .join(' ')
+        : THEME_TRANSITION_LABELS[transition]
       setLastSurprise(`${label} · ${tLabel}`)
       setSurpriseCount((c) => c + 1)
       setDiscoveredEffects((prev) => (prev.includes(tLabel) ? prev : [...prev, tLabel]))
@@ -478,7 +493,13 @@ export function SurpriseProvider({ children }: { children: ReactNode }) {
       const current = motionRef.current
       if (!current.surpriseEnabled) return
       const target = e.target as HTMLElement | null
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) {
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.closest('[data-no-surprise="true"]'))
+      ) {
         return
       }
       synthFx.click()

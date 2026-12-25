@@ -237,7 +237,7 @@ export function SurpriseReveal({ children, className, delay = 0 }: SurpriseRevea
   )
 }
 
-// 4. SectionHeader — consistent editorial section header with mono index + serif accent
+// 4. SectionHeader — 2D editorial choreography header with drawing hairline rule & masked baseline slide-up
 interface SectionHeaderProps {
   index: string
   eyebrow: string
@@ -248,12 +248,61 @@ interface SectionHeaderProps {
 }
 
 export function SectionHeader({ index, eyebrow, title, accent, description, action }: SectionHeaderProps) {
+  const headerRef = useRef<HTMLDivElement>(null)
+  const ruleRef = useRef<HTMLSpanElement>(null)
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  const metaRef = useRef<HTMLDivElement>(null)
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia()
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: headerRef.current,
+            start: 'top 90%',
+            once: true,
+          },
+        })
+        if (ruleRef.current) {
+          tl.fromTo(
+            ruleRef.current,
+            { scaleX: 0 },
+            { scaleX: 1, duration: 0.72, ease: 'power3.out', transformOrigin: 'left center' },
+            0,
+          )
+        }
+        if (headingRef.current) {
+          tl.fromTo(
+            headingRef.current,
+            { yPercent: 105 },
+            { yPercent: 0, duration: 0.74, ease: 'power4.out', clearProps: 'transform' },
+            0.05,
+          )
+        }
+        if (metaRef.current) {
+          tl.fromTo(
+            metaRef.current,
+            { opacity: 0, y: 12 },
+            { opacity: 1, y: 0, duration: 0.56, ease: 'power3.out', clearProps: 'transform,opacity' },
+            0.16,
+          )
+        }
+      })
+      return () => mm.revert()
+    },
+    { scope: headerRef },
+  )
+
   return (
-    <SurpriseReveal className="mb-10 flex flex-col gap-5 sm:mb-14 md:flex-row md:items-end md:justify-between">
+    <div
+      ref={headerRef}
+      className="mb-10 flex flex-col gap-5 sm:mb-14 md:flex-row md:items-end md:justify-between"
+    >
       <div className="max-w-2xl space-y-3.5">
         <div className="flex items-center gap-3 font-mono text-xs tracking-wider uppercase text-muted-foreground">
           <span
-            className="rounded-full px-2.5 py-0.5 text-[10px] font-semibold tracking-widest"
+            className="rounded-full px-2.5 py-0.5 text-[10px] font-semibold tracking-widest tabular-nums"
             style={{
               background: 'linear-gradient(135deg, color-mix(in srgb, var(--brand) 22%, transparent), color-mix(in srgb, var(--brand-2) 22%, transparent))',
               border: '1px solid color-mix(in srgb, var(--brand) 42%, transparent)',
@@ -263,20 +312,30 @@ export function SectionHeader({ index, eyebrow, title, accent, description, acti
             {index}
           </span>
           <span
-            className="h-px w-10"
-            style={{ background: 'linear-gradient(90deg, var(--brand), transparent)' }}
+            ref={ruleRef}
+            className="h-px w-12 origin-left will-change-transform"
+            style={{ background: 'linear-gradient(90deg, var(--brand), var(--brand-2))' }}
             aria-hidden="true"
           />
           <span className="text-foreground/80">{eyebrow}</span>
         </div>
-        <h2 className="display-lg font-semibold text-foreground">
-          {title}{' '}
-          {accent && <span className="font-editorial text-gradient-brand font-normal italic">{accent}</span>}
-        </h2>
-        {description && <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">{description}</p>}
+
+        {/* Masked baseline reveal */}
+        <div className="overflow-hidden pb-1">
+          <h2 ref={headingRef} className="display-lg font-semibold text-foreground will-change-transform">
+            {title}{' '}
+            {accent && <span className="font-editorial text-gradient-brand font-normal italic">{accent}</span>}
+          </h2>
+        </div>
+
+        {description && (
+          <div ref={metaRef}>
+            <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">{description}</p>
+          </div>
+        )}
       </div>
       {action && <div className="shrink-0">{action}</div>}
-    </SurpriseReveal>
+    </div>
   )
 }
 
