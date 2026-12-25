@@ -8,6 +8,7 @@ import {
   Music2,
   PlayCircle,
   Plus,
+  SlidersHorizontal,
   Trash2,
   Upload,
 } from 'lucide-react'
@@ -31,8 +32,9 @@ const SOURCE_LABELS: Record<MusicSourceType, { label: string; icon: typeof Music
 // Admin Studio editor for the "My Music" section.
 // Supports local audio uploads (stored safely in IndexedDB) plus YouTube, Google Drive, and direct audio URLs.
 export function MusicEditor() {
-  const { data, upsertMusicTrack, deleteMusicTrack, moveMusicTrack } = usePortfolio()
+  const { data, upsertMusicTrack, deleteMusicTrack, moveMusicTrack, updateMotion } = usePortfolio()
   const { notify } = useSurprise()
+  const eqFeatureEnabled = data.motion.equalizerEnabled === true
 
   const [addMode, setAddMode] = useState<'link' | 'upload'>('link')
   const [urlInput, setUrlInput] = useState('')
@@ -133,6 +135,60 @@ export function MusicEditor() {
 
   return (
     <div className="space-y-6">
+      {/* Equalizer Feature Toggle (keeps full 8-band EQ intact, hidden cleanly when OFF) */}
+      <div className="glass-surface flex flex-wrap items-center justify-between gap-4 rounded-3xl p-5 sm:p-6">
+        <div className="flex items-start gap-3.5">
+          <span
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-border bg-secondary/70"
+            aria-hidden="true"
+          >
+            <SlidersHorizontal className="h-4.5 w-4.5" style={{ color: eqFeatureEnabled ? 'var(--brand)' : undefined }} />
+          </span>
+          <div className="space-y-0.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-sm font-semibold text-foreground sm:text-base">8-Band Audio Equalizer</h2>
+              <span
+                className={cn(
+                  'rounded-full border px-2 py-0.5 font-mono text-[9px] font-semibold tracking-wider uppercase',
+                  eqFeatureEnabled
+                    ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                    : 'border-border bg-background/60 text-muted-foreground',
+                )}
+              >
+                {eqFeatureEnabled ? 'Enabled' : 'Disabled'}
+              </span>
+            </div>
+            <p className="max-w-xl text-xs leading-relaxed text-muted-foreground">
+              Show or hide the water-glass EQ button &amp; popup inside <strong>#/music</strong> without deleting the code. Live DSP applies to uploaded MP3/WAV/M4A files (browsers block EQ on YouTube iframes).
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          role="switch"
+          aria-checked={eqFeatureEnabled}
+          aria-label={eqFeatureEnabled ? 'Disable 8-band audio equalizer' : 'Enable 8-band audio equalizer'}
+          onClick={() => {
+            const next = !eqFeatureEnabled
+            updateMotion({ equalizerEnabled: next })
+            notify(next ? 'Equalizer enabled' : 'Equalizer disabled', next ? 'Shown in My Music' : 'Hidden from My Music')
+          }}
+          className={cn(
+            'press-feedback relative h-8 w-14 shrink-0 cursor-pointer rounded-full border border-border transition-colors',
+            eqFeatureEnabled ? 'bg-[var(--brand)]' : 'bg-secondary',
+          )}
+        >
+          <span
+            aria-hidden="true"
+            className={cn(
+              'block h-6 w-6 rounded-full bg-white shadow transition-transform',
+              eqFeatureEnabled ? 'translate-x-7' : 'translate-x-1',
+            )}
+          />
+        </button>
+      </div>
+
       {/* Add Track Panel */}
       <div className="glass-surface rounded-3xl p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">

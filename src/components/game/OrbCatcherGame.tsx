@@ -87,23 +87,21 @@ export function OrbCatcherGame() {
 
     let raf = 0
     let last = performance.now()
+    let inView = false
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect()
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.75)
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
       canvas.width = Math.max(1, Math.floor(rect.width * dpr))
       canvas.height = Math.max(1, Math.floor(rect.height * dpr))
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     }
-    resize()
-    window.addEventListener('resize', resize)
 
-    const tick = (now: number) => {
-      const dt = Math.min(0.032, Math.max(0.001, (now - last) / 1000))
-      last = now
+    const drawFrame = (now: number, dt: number) => {
       const rect = canvas.getBoundingClientRect()
       const w = rect.width
       const h = rect.height
+      if (w <= 0 || h <= 0) return
       const s = stateRef.current
       const theme = themeRef.current
 
@@ -207,8 +205,6 @@ export function OrbCatcherGame() {
           ctx.stroke()
         } else {
           ctx.fillStyle = e.kind === 'gold' ? '#fde047' : theme.brand
-          ctx.shadowColor = ctx.fillStyle
-          ctx.shadowBlur = 12
           ctx.beginPath()
           ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2)
           ctx.fill()
@@ -231,12 +227,10 @@ export function OrbCatcherGame() {
         return true
       })
 
-      // Draw player Aegis Ring
+      // Draw player Aegis Ring (crisp strokes without expensive per-frame shadowBlur)
       ctx.save()
       ctx.strokeStyle = theme.brand
       ctx.lineWidth = 2.8
-      ctx.shadowColor = theme.brand
-      ctx.shadowBlur = 14
       ctx.beginPath()
       ctx.arc(px, py, 24, 0, Math.PI * 2)
       ctx.stroke()
@@ -246,16 +240,56 @@ export function OrbCatcherGame() {
       ctx.arc(px, py, 10, 0, Math.PI * 2)
       ctx.stroke()
       ctx.restore()
-
-      raf = window.requestAnimationFrame(tick)
     }
-    raf = window.requestAnimationFrame(tick)
+
+    const tick = (now: number) => {
+      raf = 0
+      const dt = Math.min(0.032, Math.max(0.001, (now - last) / 1000))
+      last = now
+      drawFrame(now, dt)
+      if (inView && stateRef.current.mode === 'playing') {
+        raf = window.requestAnimationFrame(tick)
+      }
+    }
+
+    const scheduleTick = () => {
+      if (!raf && inView && stateRef.current.mode === 'playing') {
+        last = performance.now()
+        raf = window.requestAnimationFrame(tick)
+      }
+    }
+
+    const onResize = () => {
+      resize()
+      drawFrame(performance.now(), 0.016)
+    }
+
+    resize()
+    drawFrame(performance.now(), 0.016)
+    window.addEventListener('resize', onResize, { passive: true })
+
+    // Only animate while visible on screen AND actively playing (0 idle CPU/TBT cost!)
+    const observer = new IntersectionObserver(
+      (entries) => {
+        inView = entries[0]?.isIntersecting ?? false
+        if (inView) {
+          drawFrame(performance.now(), 0.016)
+          scheduleTick()
+        } else if (raf) {
+          window.cancelAnimationFrame(raf)
+          raf = 0
+        }
+      },
+      { threshold: 0.01 },
+    )
+    observer.observe(canvas)
 
     return () => {
-      window.cancelAnimationFrame(raf)
-      window.removeEventListener('resize', resize)
+      observer.disconnect()
+      if (raf) window.cancelAnimationFrame(raf)
+      window.removeEventListener('resize', onResize)
     }
-  }, [best])
+  }, [best, mode])
 
   const movePlayer = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const rect = e.currentTarget.getBoundingClientRect()

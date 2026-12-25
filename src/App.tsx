@@ -16,16 +16,22 @@ import { ScrollChrome } from '@/components/ui/ScrollChrome'
 import { SurpriseProvider, useSurprise } from '@/motion/SurpriseProvider'
 import { prefersReducedMotion, pickNonRepeating, VIEW_TRANSITIONS } from '@/motion/surpriseEngine'
 import { HomePage } from '@/pages/HomePage'
-import { WorkPage } from '@/pages/WorkPage'
-import { CaseStudyPage } from '@/pages/CaseStudyPage'
-import { ContactPage } from '@/pages/ContactPage'
 import { useHashRoute, type RouteName } from '@/router/useHashRoute'
 import { PortfolioProvider, usePortfolio } from '@/store/portfolioStore'
 import type { ProjectItem } from '@/types/portfolio'
 
 gsap.registerPlugin(ScrollTrigger)
 
-// Code-split heavier pages so initial landing loads fast
+// Code-split secondary routes so initial #/ landing bundle stays lean & fast (low TBT)
+const WorkPage = lazy(() =>
+  import('@/pages/WorkPage').then((m) => ({ default: m.WorkPage })),
+)
+const CaseStudyPage = lazy(() =>
+  import('@/pages/CaseStudyPage').then((m) => ({ default: m.CaseStudyPage })),
+)
+const ContactPage = lazy(() =>
+  import('@/pages/ContactPage').then((m) => ({ default: m.ContactPage })),
+)
 const AdminAuthGate = lazy(() =>
   import('@/components/admin/AdminAuthGate').then((m) => ({ default: m.AdminAuthGate })),
 )
@@ -56,47 +62,65 @@ function PortfolioShell() {
   const { triggerPageCurtain } = useSurprise()
   const { route, navigate } = useHashRoute()
   const stageRef = useRef<HTMLDivElement>(null)
+  const hasMountedRef = useRef(false)
 
-  // Animate each page arrival with a subtle optical focus/depth entrance (no slideshow swipes)
+  // Skip entrance animation on first paint (instant sharp SI/LCP); animate only subsequent navigations
+  // using compositor-only transform + opacity (no full-page filter: blur repaints!).
   useEffect(() => {
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true
+      return
+    }
     const el = stageRef.current
     if (!el || prefersReducedMotion()) return
     const variant = pickNonRepeating('view', VIEW_TRANSITIONS)
     const from: gsap.TweenVars =
       variant === 'focus-pull'
-        ? { opacity: 0.2, filter: 'blur(8px)', scale: 1.012 }
+        ? { opacity: 0.35, scale: 1.012 }
         : variant === 'depth-push'
-          ? { opacity: 0.15, scale: 0.985 }
+          ? { opacity: 0.25, scale: 0.985 }
           : variant === 'micro-lift'
-            ? { opacity: 0.15, y: 14 }
+            ? { opacity: 0.25, y: 14 }
             : variant === 'perspective-settle'
-              ? { opacity: 0.2, y: 14, rotationX: -2.5, transformPerspective: 1000 }
-              : { opacity: 0.2 }
+              ? { opacity: 0.3, y: 14, rotationX: -2.5, transformPerspective: 1000 }
+              : { opacity: 0.3 }
 
     gsap.fromTo(el, from, {
       opacity: 1,
       y: 0,
       scale: 1,
       rotationX: 0,
-      filter: 'blur(0px)',
-      duration: 0.42,
+      duration: 0.38,
       ease: 'expo.out',
-      clearProps: 'transform,filter',
+      clearProps: 'transform',
       onComplete: () => ScrollTrigger.refresh(),
     })
   }, [route.raw])
 
-  // Navigate with a cinematic SVG warp (uses exclusive vinyl-soundwave animation for #/music!)
+  // Navigate with a context-aware GPU-composited SVG choreography tailored to what you clicked
   const goTo = useCallback(
     (next: { name: RouteName; projectId?: string }, origin?: { x: number; y: number }, accent?: string) => {
       if (next.name === route.name && next.projectId === route.projectId) return
-      const isMusic = next.name === 'music'
+      const routeAccent =
+        accent ??
+        (next.name === 'music'
+          ? '#ec4899'
+          : next.name === 'lab'
+            ? '#ff5ea8'
+            : next.name === 'work'
+              ? '#38bdf8'
+              : next.name === 'about'
+                ? '#34d399'
+                : next.name === 'contact'
+                  ? '#fb923c'
+                  : undefined)
       triggerPageCurtain(
         ROUTE_LABELS[next.name],
         () => navigate(next),
-        isMusic ? '#ec4899' : accent,
+        routeAccent,
         origin,
-        isMusic ? 'vinyl-soundwave' : undefined,
+        next.name === 'music' ? 'vinyl-soundwave' : undefined,
+        next.name,
       )
     },
     [navigate, route.name, route.projectId, triggerPageCurtain],
@@ -159,14 +183,14 @@ function PortfolioShell() {
             )}
 
             {route.name === 'work' && (
-              <>
+              <Suspense fallback={PageFallback}>
                 <WorkPage onOpenProject={openProject} onOpenAdmin={() => goTo({ name: 'admin' })} />
                 <ContactFooter onOpenAdmin={() => goTo({ name: 'admin' })} />
-              </>
+              </Suspense>
             )}
 
             {route.name === 'case-study' && activeProject && (
-              <>
+              <Suspense fallback={PageFallback}>
                 <CaseStudyPage
                   project={activeProject}
                   projects={data.projects}
@@ -174,7 +198,7 @@ function PortfolioShell() {
                   onOpenProject={openProject}
                 />
                 <ContactFooter onOpenAdmin={() => goTo({ name: 'admin' })} />
-              </>
+              </Suspense>
             )}
 
             {route.name === 'lab' && (
@@ -203,7 +227,11 @@ function PortfolioShell() {
               </div>
             )}
 
-            {route.name === 'contact' && <ContactPage onOpenAdmin={() => goTo({ name: 'admin' })} />}
+            {route.name === 'contact' && (
+              <Suspense fallback={PageFallback}>
+                <ContactPage onOpenAdmin={() => goTo({ name: 'admin' })} />
+              </Suspense>
+            )}
           </main>
 
           <MobileTabDock activeRoute={route.name} onNavigate={(r, o) => goTo(r, o)} />

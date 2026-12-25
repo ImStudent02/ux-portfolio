@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { Flame, Orbit, RotateCcw, Sparkles, Trophy, Waves } from 'lucide-react'
+import { EditorialRule } from '@/components/ui/EditorialChoreography'
 import { GlassCard, MagneticButton, SectionHeader, ThemeOrbPicker } from '@/components/ui/MotionPrimitives'
 import { PlaygroundSection } from '@/components/portfolio/PlaygroundSection'
 import { PatternShowcase } from '@/components/portfolio/PatternShowcase'
@@ -246,8 +247,12 @@ export function SurpriseLabPage() {
             </GlassCard>
           </div>
 
+          <EditorialRule index="ARCADE 01" label="Pulse Catch Arena" caption="Canvas Physics" />
+
           {/* Toy #0: Playable Pulse Catch Arcade Mini-Game */}
           <OrbCatcherGame />
+
+          <EditorialRule index="PHYSICS 02" label="Gravity Spark Cannon" caption="Interactive Emitter" />
 
           {/* Toy #1: Interactive Gravity Spark Cannon */}
           <GlassCard tilt={false} className="overflow-hidden">
@@ -295,6 +300,8 @@ export function SurpriseLabPage() {
               />
             </div>
           </GlassCard>
+
+          <EditorialRule index="TACTILE 03" label="Visual Ripple Pad" caption="16-Key Synth Grid" />
 
           {/* Toy #2: Visual Ripple Pad */}
           <GlassCard tilt={false} className="p-6 sm:p-8">

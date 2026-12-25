@@ -1,9 +1,9 @@
-import { lazy, Suspense, useRef } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
 import { ArrowDownRight, Box, Settings2, Shuffle, Sparkles } from 'lucide-react'
-import SplitText from '@/components/SplitText'
+const SplitText = lazy(() => import('@/components/SplitText'))
 import { MagneticButton, SurpriseCounterPill } from '@/components/ui/MotionPrimitives'
 import { useSurprise } from '@/motion/SurpriseProvider'
 import { prefersReducedMotion } from '@/motion/surpriseEngine'
@@ -37,6 +37,45 @@ export function HeroSection({ onOpenAdmin }: HeroSectionProps) {
   const sectionRef = useRef<HTMLElement>(null)
   const centerpieceRef = useRef<HTMLDivElement>(null)
   const metricsRef = useRef<HTMLDivElement>(null)
+  const [mount3D, setMount3D] = useState(false)
+
+  // Defer loading/compiling Three.js (547 KB + WebGL shaders) until browser idle or first user interaction.
+  // Cuts initial Total Blocking Time (TBT) drastically while keeping the full 3D stage alive!
+  useEffect(() => {
+    if (!data.motion.threeStage || mount3D) return
+    let done = false
+    const activate = () => {
+      if (done) return
+      done = true
+      setMount3D(true)
+    }
+
+    const events = ['pointermove', 'pointerdown', 'scroll', 'keydown', 'touchstart'] as const
+    events.forEach((ev) => window.addEventListener(ev, activate, { once: true, passive: true }))
+
+    let idleId: number | undefined
+    let timerId: number | undefined
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number
+      cancelIdleCallback?: (id: number) => void
+    }
+    if (typeof w.requestIdleCallback === 'function') {
+      idleId = w.requestIdleCallback(() => {
+        timerId = window.setTimeout(activate, 4500)
+      }, { timeout: 5000 })
+    } else {
+      timerId = window.setTimeout(activate, 4500)
+    }
+
+    return () => {
+      done = true
+      events.forEach((ev) => window.removeEventListener(ev, activate))
+      if (idleId !== undefined && typeof w.cancelIdleCallback === 'function') {
+        w.cancelIdleCallback(idleId)
+      }
+      if (timerId !== undefined) window.clearTimeout(timerId)
+    }
+  }, [data.motion.threeStage, mount3D])
 
   // Scrubbed depth exit: headline lifts & scales smoothly as you dive into the portfolio
   useGSAP(
@@ -93,7 +132,7 @@ export function HeroSection({ onOpenAdmin }: HeroSectionProps) {
           onError={(e) => {
             e.currentTarget.style.display = 'none'
           }}
-          className="h-full w-full scale-105 object-cover opacity-38 mix-blend-screen transition-opacity duration-700"
+          className="h-full w-full scale-105 object-cover opacity-34 transition-opacity duration-700"
         />
         <div
           className="absolute inset-0"
@@ -122,10 +161,12 @@ export function HeroSection({ onOpenAdmin }: HeroSectionProps) {
         <path d="M300 20 V68 M300 532 V580 M20 300 H68 M532 300 H580" stroke="var(--brand)" strokeWidth="1.4" />
       </svg>
 
-      {/* Interactive Three.js WebGL sculpture (lazy-loaded) */}
-      <Suspense fallback={null}>
-        <KineticStage themeId={data.motion.theme} enabled={data.motion.threeStage} />
-      </Suspense>
+      {/* Interactive Three.js WebGL sculpture (deferred past initial TBT window) */}
+      {mount3D && (
+        <Suspense fallback={null}>
+          <KineticStage themeId={data.motion.theme} enabled={data.motion.threeStage} />
+        </Suspense>
+      )}
 
       {/* Top metadata row */}
       <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3">
@@ -171,29 +212,49 @@ export function HeroSection({ onOpenAdmin }: HeroSectionProps) {
             className="cursor-pointer rounded-2xl text-inherit transition-opacity hover:opacity-90 focus-visible:outline-2"
             title="Click to randomize text animation"
           >
-            <SplitText
-              key={`top-${heroShuffleKey}-${data.profile.headlineTop}`}
-              text={data.profile.headlineTop}
-              tag="span"
-              className="block"
-              effect={heroEffect}
-              splitType="chars"
-              delay={32}
-              duration={0.95}
-              trigger="load"
-            />
-            <span className="font-editorial text-gradient-brand block font-normal italic">
-              <SplitText
-                key={`accent-${heroShuffleKey}-${data.profile.headlineAccent}`}
-                text={data.profile.headlineAccent}
-                tag="span"
-                effect={heroEffect}
-                splitType="words"
-                delay={70}
-                duration={1.05}
-                trigger="load"
-              />
-            </span>
+            {heroShuffleKey === 0 ? (
+              <>
+                <span className="block">{data.profile.headlineTop}</span>
+                <span className="font-editorial text-gradient-brand block font-normal italic">
+                  {data.profile.headlineAccent}
+                </span>
+              </>
+            ) : (
+              <Suspense
+                fallback={
+                  <>
+                    <span className="block">{data.profile.headlineTop}</span>
+                    <span className="font-editorial text-gradient-brand block font-normal italic">
+                      {data.profile.headlineAccent}
+                    </span>
+                  </>
+                }
+              >
+                <SplitText
+                  key={`top-${heroShuffleKey}-${data.profile.headlineTop}`}
+                  text={data.profile.headlineTop}
+                  tag="span"
+                  className="block"
+                  effect={heroEffect}
+                  splitType="chars"
+                  delay={32}
+                  duration={0.95}
+                  trigger="load"
+                />
+                <span className="font-editorial text-gradient-brand block font-normal italic">
+                  <SplitText
+                    key={`accent-${heroShuffleKey}-${data.profile.headlineAccent}`}
+                    text={data.profile.headlineAccent}
+                    tag="span"
+                    effect={heroEffect}
+                    splitType="words"
+                    delay={70}
+                    duration={1.05}
+                    trigger="load"
+                  />
+                </span>
+              </Suspense>
+            )}
           </button>
         </h1>
 

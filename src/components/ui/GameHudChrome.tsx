@@ -60,7 +60,7 @@ export function GameHudChrome({ route }: { route: RouteName }) {
       <span className="absolute right-3 bottom-3 hidden h-5 w-5 border-r border-b border-[var(--brand)]/55 md:block" />
 
       {/* Bottom-left live telemetry (desktop only) */}
-      <div className="absolute bottom-4 left-6 hidden items-center gap-3 font-mono text-[10px] tracking-[0.18em] text-muted-foreground/85 md:flex">
+      <div className="absolute bottom-4 left-6 hidden items-center gap-2.5 rounded-full border border-border/60 bg-background/82 px-3 py-1 font-mono text-[10px] tracking-[0.16em] text-foreground/85 backdrop-blur-md md:flex">
         <span className="inline-flex items-center gap-1.5">
           <span className="h-1.5 w-1.5 rounded-full bg-[var(--brand)] animate-pulse" aria-hidden="true" />
           <span>{STAGE_CODES[route]}</span>

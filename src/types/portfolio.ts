@@ -120,6 +120,7 @@ export interface MotionSettings {
   scrollReveals: boolean
   threeStage: boolean
   animateThemeSwitch: boolean
+  equalizerEnabled?: boolean // Optional Admin toggle for the 8-band Water-Glass EQ in My Music
 }
 
 export interface PortfolioData {

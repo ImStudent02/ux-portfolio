@@ -313,23 +313,26 @@
   text-shadow: 0 4px 28px var(--background), 0 0 14px color-mix(in srgb, var(--background) 90%, transparent);
 }
 
-/* Apple-inspired Water / Liquid Glass surface tuned for buttery 60/120fps GPU compositing */
-.glass-surface {
-  position: relative;
-  background: linear-gradient(
-    145deg,
-    color-mix(in srgb, var(--glass-bg) 76%, rgba(255, 255, 255, 0.14)) 0%,
-    color-mix(in srgb, var(--glass-bg) 66%, transparent) 55%,
-    color-mix(in srgb, var(--glass-bg) 72%, var(--brand) 14%) 100%
-  );
-  backdrop-filter: blur(12px) saturate(165%);
-  -webkit-backdrop-filter: blur(12px) saturate(165%);
-  border: 1px solid var(--glass-border);
-  box-shadow:
-    inset 0 1px 0 var(--glass-highlight),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
-    inset 1px 0 0 rgba(255, 255, 255, 0.1),
-    0 18px 46px -22px rgba(0, 0, 0, 0.45);
+/* Apple-inspired Water / Liquid Glass surface tuned for buttery 60/120fps GPU compositing.
+   Lives inside @layer components so Tailwind utility classes (absolute/fixed/bg-*) can override cleanly. */
+@layer components {
+  .glass-surface {
+    position: relative;
+    background: linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--glass-bg) 82%, rgba(255, 255, 255, 0.14)) 0%,
+      color-mix(in srgb, var(--glass-bg) 76%, transparent) 55%,
+      color-mix(in srgb, var(--glass-bg) 80%, var(--brand) 12%) 100%
+    );
+    backdrop-filter: blur(12px) saturate(165%);
+    -webkit-backdrop-filter: blur(12px) saturate(165%);
+    border: 1px solid var(--glass-border);
+    box-shadow:
+      inset 0 1px 0 var(--glass-highlight),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+      inset 1px 0 0 rgba(255, 255, 255, 0.1),
+      0 18px 46px -22px rgba(0, 0, 0, 0.45);
+  }
 }
 
 /* Subtle water-caustic sheen layer for hero liquid frames & interactive cards */
@@ -574,13 +577,17 @@
   transform: translateY(0);
 }
 
-/* My Music GPU-only vinyl rotation & equalizer bars */
+/* My Music GPU-only vinyl rotation, equalizer bars & long-list content-visibility */
 @keyframes vinyl-spin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
 .vinyl-spin {
   animation: vinyl-spin 11s linear infinite;
+  will-change: transform;
+}
+.music-vinyl-rotor {
+  animation: vinyl-spin 14s linear infinite;
   will-change: transform;
 }
 
@@ -591,4 +598,52 @@
 .eq-bar {
   animation: eq-bounce 0.85s ease-in-out infinite;
   will-change: transform;
+}
+
+/* Virtualize offscreen playlist rows & album crate cards for buttery 60fps scrolling */
+.music-row-cv {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 70px;
+}
+.music-card-cv {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 250px;
+}
+
+/* 2D Editorial Choreography helpers (hairline print registration marks & masked plates) */
+.editorial-plate-frame {
+  position: relative;
+}
+.editorial-crop-marks {
+  position: relative;
+}
+.editorial-crop-marks::before,
+.editorial-crop-marks::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+  border-color: color-mix(in srgb, var(--brand) 55%, transparent);
+  opacity: 0.6;
+}
+.editorial-crop-marks::before {
+  top: -6px;
+  left: -6px;
+  border-top: 1px solid;
+  border-left: 1px solid;
+}
+.editorial-crop-marks::after {
+  right: -6px;
+  bottom: -6px;
+  border-right: 1px solid;
+  border-bottom: 1px solid;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .music-vinyl-rotor,
+  .vinyl-spin,
+  .eq-bar {
+    animation: none !important;
+  }
 }
